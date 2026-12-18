@@ -623,8 +623,7 @@ footer{
       var dLbl=r.status==="online"?(r.scanning?"Cevrimici (Taramada)":"Cevrimici (Beklemede)"):(r.status==="off24"?"Bugun Kapandi":"Sinyal Yok");
       rows.push([r.prov,r.store,dLbl,String(r.screens),r.lastTs?relTime(r.lastTs,now):"-",r.ver]);
     });
-    var out="﻿"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("
-");
+    var out="\uFEFF"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n");
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/csv;charset=utf-8;"}));
     a.download="YS_Market_Sube_Nabzi_"+dKey(0)+".csv";a.click();
   }
@@ -742,7 +741,7 @@ footer{
     }else{
       var hint=list.length
         ? '<div class="empty-box"><strong>Henüz sipariş eşleşmesi (yakalama) yok.</strong><br>Kara Liste Havuzu\'nda şu an <strong>'+list.length+' kayıt</strong> bulunuyor. Manuel veya test amaçlı eklenen isimler önce <strong>Kara Liste Havuzu</strong> ve <strong>Audit Log</strong> sekmesinde görünür; <strong>Yakalamalar</strong> sekmesine yalnızca DMarts sipariş tablosunda gerçek/görünür bir siparişle eşleştiğinde düşer.<br><span style="font-size:11.5px;color:#5a6270;">Test için: DMarts Order history tablosundaki bir satırda <strong>+ Frauda Ekle</strong> butonuna basın, ardından burayı yenileyin (v2.2 <code>fraud-panel.js</code> GitHub\'a yüklü olmalıdır).</span><br><button class="empty-cta" id="btn-go-havuz">Kara Liste Havuzu\'na Git →</button></div>'
-        : 'Henüz sipariş eşleşmesi yok. v2.1 panel aktif olduğunda tespit edilen siparişler tutarıyla buraya düşer.';
+        : 'Henüz sipariş eşleşmesi yok. v2.2 panel aktif olduğunda tespit edilen siparişler tutarıyla buraya düşer.';
       $("tb-yak").innerHTML='<tr><td colspan="8" class="empty">'+hint+'</td></tr>';
       var goBtn=$("btn-go-havuz");if(goBtn)goBtn.onclick=function(){openTab("hav")};
     }
