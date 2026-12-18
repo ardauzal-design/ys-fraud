@@ -22,7 +22,7 @@
     // YÖNETİCİ ŞİFRESİ, FORM, RAPOR VE BULUT AYARLARI
     // ==========================================
     var ADMIN_SIFRE = "1453";
-    var PANEL_VERSION = "2.1.0";
+    var PANEL_VERSION = "2.2.0";
     var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdpY8CIHk4aNL6TxRPR3qFCOpNJh02HWvw4Rz2CmWyaYvLTXw/viewform";
     var RAPOR_URL = "https://ardauzal-design.github.io/ys-fraud/";
     var FIREBASE_URL = "https://balcova-pano-default-rtdb.europe-west1.firebasedatabase.app";
@@ -52,6 +52,29 @@
     var listeGorunumKapsami = "store";
     var aktifPanelSekme = "takip";
     var sonTaramaTimer = null;
+
+    // Canlı Şube Nabzı (Active Presence) Ayarları
+    var NABIZ_INTERVAL_MS = 60 * 1000;
+    var NABIZ_ONLINE_MS = 180 * 1000;
+    var NABIZ_STALE_DELETE_MS = 24 * 60 * 60 * 1000;
+    var SESSION_ID = (function() {
+        try {
+            var existing = sessionStorage.getItem("YS_FRAUD_SESSION_ID");
+            if (existing) return existing;
+            var gen = "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+            sessionStorage.setItem("YS_FRAUD_SESSION_ID", gen);
+            return gen;
+        } catch(e) {
+            return "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+        }
+    })();
+    var oturumBaslangicIso = new Date().toISOString();
+    var sonNabizGonderim = 0;
+    var sonNabizSayfaModu = "";
+    var nabizIlkCekmeTamam = false;
+    var nabizTemizlikYapildi = false;
+    var nabizUyariVerildi = false;
+    var nabizOzet = { ok: true, screens: 0, stores: 0, scanning: 0, idle: 0 };
 
     // SAYFAYI UYUTMAMAK İÇİN SAHTE HAREKET GÖNDER (Yenileme yapmaz)
     setInterval(function() {
@@ -410,6 +433,31 @@
                 white-space: nowrap !important; flex-shrink: 0 !important;
             }
             #ys-f-quick-mute:hover { background: #e5e7eb !important; }
+
+            /* LIVE PRESENCE STRIP */
+            #ys-f-live-strip {
+                display: flex !important; align-items: center !important; justify-content: space-between !important;
+                gap: 6px !important; margin-bottom: 9px !important;
+                padding: 5px 10px !important; border-radius: 10px !important;
+                background: #f0fdf4 !important; border: 1px solid #bbf7d0 !important;
+                color: #166534 !important; font-size: 10px !important; font-weight: 700 !important;
+                cursor: pointer !important; user-select: none !important; transition: background 0.15s !important;
+            }
+            #ys-f-live-strip:hover { background: #dcfce7 !important; }
+            #ys-f-live-strip.warn {
+                background: #fffbeb !important; border-color: #fde68a !important; color: #92400e !important;
+            }
+            .ys-f-live-left { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
+            .ys-f-live-dot {
+                width: 7px !important; height: 7px !important; border-radius: 50% !important;
+                background: #10b981 !important; flex-shrink: 0 !important;
+                box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.22) !important;
+            }
+            #ys-f-live-strip.warn .ys-f-live-dot {
+                background: #f59e0b !important; box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.22) !important;
+            }
+            #ys-f-live-txt { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+            .ys-f-live-ref { font-size: 10px !important; font-weight: 800 !important; opacity: 0.78 !important; flex-shrink: 0 !important; }
 
             /* MINI KPI CARDS */
             .ys-f-kpi-row {
@@ -1004,6 +1052,161 @@
     }
 
     // ==========================================
+    // CANLI ŞUBE NABZI (ONLINE OTURUM TAKİBİ)
+    // ==========================================
+    function getNabizTs(entry) {
+        if (!entry || typeof entry !== "object") return 0;
+        if (typeof entry.lastSeen === "number" && isFinite(entry.lastSeen)) return entry.lastSeen;
+        if (entry.lastSeenIso) {
+            var parsed = Date.parse(entry.lastSeenIso);
+            if (isFinite(parsed)) return parsed;
+        }
+        return 0;
+    }
+
+    function nabizUIYansit() {
+        var strip = document.getElementById("ys-f-live-strip");
+        var txt = document.getElementById("ys-f-live-txt");
+        if (!strip || !txt) return;
+        if (!nabizOzet.ok) {
+            strip.classList.add("warn");
+            txt.innerText = "Canlı nabız erişilemiyor (Firebase kuralı)";
+            strip.title = "Firebase Realtime Database kurallarında /ys_canli_nabiz okuma/yazma iznini kontrol edin.";
+            return;
+        }
+        strip.classList.remove("warn");
+        if (!nabizIlkCekmeTamam) {
+            txt.innerText = "Canlı panel sayısı yükleniyor...";
+            return;
+        }
+        txt.innerText = "Canlı: " + nabizOzet.screens + " ekran • " + nabizOzet.stores + " şube çevrimiçi";
+        strip.title = nabizOzet.screens + " aktif DMarts paneli • " + nabizOzet.stores + " şube çevrimiçi (" +
+            nabizOzet.scanning + " taramada, " + nabizOzet.idle + " beklemede). Yenilemek için tıklayın.";
+    }
+
+    function nabizOzetGuncelle(rawData, nowMs) {
+        var screens = 0, scanning = 0, idle = 0;
+        var storeSet = new Set();
+        if (rawData && typeof rawData === "object") {
+            Object.keys(rawData).forEach(function(k) {
+                var e = rawData[k];
+                if (!e || typeof e !== "object") return;
+                var ts = getNabizTs(e);
+                if (!ts) return;
+                var diff = nowMs - ts;
+                if (diff < 0) diff = 0;
+                if (diff <= NABIZ_ONLINE_MS) {
+                    screens++;
+                    if (e.store) storeSet.add(norm(e.store));
+                    if (e.scanning) scanning++; else idle++;
+                }
+            });
+        }
+        nabizOzet = { ok: true, screens: screens, stores: storeSet.size, scanning: scanning, idle: idle };
+        nabizIlkCekmeTamam = true;
+        nabizUIYansit();
+    }
+
+    function nabizEskiTemizle(rawData, nowMs) {
+        if (nabizTemizlikYapildi || !rawData || typeof rawData !== "object") return;
+        nabizTemizlikYapildi = true;
+        var silinecek = [];
+        Object.keys(rawData).forEach(function(k) {
+            if (k === SESSION_ID) return;
+            var e = rawData[k];
+            var ts = getNabizTs(e);
+            if (!ts || (nowMs - ts) > NABIZ_STALE_DELETE_MS) {
+                silinecek.push(k);
+            }
+        });
+        silinecek.slice(0, 5).forEach(function(k) {
+            fetch(FIREBASE_URL + "/ys_canli_nabiz/" + encodeURIComponent(k) + ".json", {
+                method: "DELETE"
+            }).catch(function() {});
+        });
+    }
+
+    function nabizCek(manuelMi) {
+        if (!manuelMi && document.hidden && nabizIlkCekmeTamam) return;
+        fetch(FIREBASE_URL + "/ys_canli_nabiz.json?t=" + Date.now())
+            .then(function(res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                var serverDateHdr = res.headers ? res.headers.get("Date") : null;
+                var serverNow = serverDateHdr ? Date.parse(serverDateHdr) : Date.now();
+                if (!isFinite(serverNow)) serverNow = Date.now();
+                return res.json().then(function(data) {
+                    return { data: data, now: serverNow };
+                });
+            })
+            .then(function(pack) {
+                nabizOzetGuncelle(pack.data, pack.now);
+                nabizEskiTemizle(pack.data, pack.now);
+                if (manuelMi) {
+                    toastGoster("🟢 Canlı Panel: " + nabizOzet.screens + " ekran • " + nabizOzet.stores + " şube çevrimiçi (" + nabizOzet.scanning + " taramada)", 3400);
+                }
+            })
+            .catch(function(err) {
+                nabizOzet.ok = false;
+                nabizUIYansit();
+                console.warn("Fraud Paneli: Canlı nabız okunamadı:", err);
+                if (manuelMi) toastGoster("⚠️ Canlı nabız okunamadı (" + (err && err.message ? err.message : "bağlantı hatası") + ").");
+            });
+    }
+
+    function nabizGonder(force) {
+        var now = Date.now();
+        if (!force && (now - sonNabizGonderim) < 10000) return;
+        sonNabizGonderim = now;
+
+        var pageState = detectPageMode();
+        sonNabizSayfaModu = pageState.mode;
+        var aktifMagaza = getAktifMagaza();
+        var customActor = (localStorage.getItem("YS_ACTOR_NAME") || "").trim();
+        var payload = {
+            sessionId: SESSION_ID,
+            store: aktifMagaza,
+            province: getIlFromMagaza(aktifMagaza),
+            actor: customActor || ("Mağaza Yetkilisi (" + aktifMagaza + ")"),
+            hasCustomActor: Boolean(customActor),
+            pageMode: pageState.mode,
+            pageLabel: pageState.label,
+            scanning: Boolean(pageState.active),
+            startedAt: oturumBaslangicIso,
+            lastSeen: { ".sv": "timestamp" },
+            lastSeenIso: new Date().toISOString(),
+            version: PANEL_VERSION
+        };
+
+        var ilkGonderim = !nabizIlkCekmeTamam;
+        fetch(FIREBASE_URL + "/ys_canli_nabiz/" + encodeURIComponent(SESSION_ID) + ".json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        }).then(function(res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            nabizOzet.ok = true;
+            if (ilkGonderim) nabizCek(false);
+        }).catch(function(err) {
+            nabizOzet.ok = false;
+            nabizUIYansit();
+            console.warn("Fraud Paneli: Canlı nabız yazılamadı:", err);
+            if (!nabizUyariVerildi) {
+                nabizUyariVerildi = true;
+                toastGoster("⚠️ Canlı şube nabzı yazılamadı (" + (err && err.message ? err.message : "hata") + "). Firebase kurallarında /ys_canli_nabiz iznini kontrol edin.", 5200);
+            }
+        });
+    }
+
+    function nabizSilCikis() {
+        try {
+            fetch(FIREBASE_URL + "/ys_canli_nabiz/" + encodeURIComponent(SESSION_ID) + ".json", {
+                method: "DELETE",
+                keepalive: true
+            }).catch(function() {});
+        } catch(e) {}
+    }
+
+    // ==========================================
     // MAĞAZA SEÇİM & SAYAÇLAR
     // ==========================================
     function buildMagazaOptionsHtml(magazalar, savedDepo) {
@@ -1482,6 +1685,10 @@
                             '<div id="ys-f-tab-status" class="ys-tab-inactive"><span class="ys-f-pulse"></span><span id="ys-f-status-txt">Kontrol ediliyor...</span></div>' +
                             '<button id="ys-f-quick-mute" title="Alarm sesini aç/kapat">🔊 Ses</button>' +
                         '</div>' +
+                        '<div id="ys-f-live-strip" title="Canlı çevrimiçi panel sayısı — yenilemek için tıklayın">' +
+                            '<div class="ys-f-live-left"><span class="ys-f-live-dot"></span><span id="ys-f-live-txt">Canlı panel sayısı yükleniyor...</span></div>' +
+                            '<span class="ys-f-live-ref">↻</span>' +
+                        '</div>' +
                         '<div class="ys-f-kpi-row">' +
                             '<div class="ys-f-kpi-card risk">' +
                                 '<div class="ys-f-kpi-lbl">Bugün (Şube)</div>' +
@@ -1584,6 +1791,7 @@
 
             document.getElementById("ys-f-nav-takip").onclick = function() { switchPanelTab("takip"); };
             document.getElementById("ys-f-nav-ayar").onclick = function() { switchPanelTab("ayar"); };
+            document.getElementById("ys-f-live-strip").onclick = function() { nabizCek(true); };
 
             document.getElementById("ys-f-scope-store").onclick = function() {
                 listeGorunumKapsami = "store";
@@ -1605,6 +1813,7 @@
                     magazaSelectGuncelle();
                     renderListe(document.getElementById("ys-f-search-inp").value);
                     sayacGuncelle();
+                    nabizGonder(true);
                     toastGoster("📍 Sayfadan seçildi: " + found);
                 } else {
                     toastGoster("⚠️ Üst menüde mağaza adı bulunamadı.");
@@ -1629,6 +1838,7 @@
                     renderListe();
                     sayacGuncelle();
                     auditLogYaz("MAGAZA_EKLE", { note: "Yeni mağaza: " + yeniMagaza });
+                    nabizGonder(true);
                     toastGoster("🏢 Yeni mağaza buluta eklendi: " + yeniMagaza);
                 } else {
                     toastGoster("⚠️ Bu mağaza zaten listede mevcut!");
@@ -1747,6 +1957,7 @@
                 localStorage.setItem("YS_USER_DEPO", this.value);
                 renderListe(document.getElementById("ys-f-search-inp").value);
                 sayacGuncelle();
+                nabizGonder(true);
                 toastGoster("📍 Aktif Mağaza: " + this.value);
             };
             document.getElementById("ys-f-mask-chk").onchange = function() {
@@ -1778,6 +1989,7 @@
             };
             document.getElementById("ys-f-actor-inp").onchange = function() {
                 localStorage.setItem("YS_ACTOR_NAME", this.value.trim());
+                nabizGonder(true);
                 toastGoster("👤 Operatör adı kaydedildi.");
             };
             document.getElementById("ys-f-slack-inp").onchange = function() {
@@ -1808,6 +2020,7 @@
             adminUIStateGuncelle();
             renderListe();
             sayacGuncelle();
+            nabizUIYansit();
         } catch(e) {}
     }
 
@@ -1829,8 +2042,22 @@
     }
     setTimeout(bulutDongusu, 30000);
 
+    nabizGonder(true);
+    function nabizDongusu() {
+        nabizGonder(false);
+        if (!document.hidden) nabizCek(false);
+        setTimeout(nabizDongusu, NABIZ_INTERVAL_MS);
+    }
+    setTimeout(nabizDongusu, NABIZ_INTERVAL_MS);
+
+    window.addEventListener("pagehide", nabizSilCikis);
+
     document.addEventListener("visibilitychange", function() {
-        if (!document.hidden) buluttanCek(false);
+        if (!document.hidden) {
+            buluttanCek(false);
+            if ((Date.now() - sonNabizGonderim) > 20000) nabizGonder(false);
+            nabizCek(false);
+        }
     });
 
     // ==========================================
@@ -1879,6 +2106,9 @@
             if (statusWrap && statusTxt) {
                 statusWrap.className = pageState.active ? "ys-tab-active" : "ys-tab-inactive";
                 statusTxt.innerText = pageState.label;
+            }
+            if (pageState.mode !== sonNabizSayfaModu) {
+                nabizGonder(false);
             }
             if (!pageState.active) return;
 
