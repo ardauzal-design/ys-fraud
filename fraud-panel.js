@@ -8,7 +8,7 @@
     // 1. SİTENİN OTOMATİK YENİLEME YETKİSİNİ KÖKTEN İPTAL ET
     // ==========================================
     window.location.reload = function() {
-        console.warn("🚨 Fraud Paneli: Yemeksepeti'nin otomatik yenileme isteği engellendi!");
+        console.warn("🚨 Fraud Paneli: Otomatik yenileme isteği engellendi!");
     };
 
     // 2. YANLIŞLIKLA YENİLEMEYE KARŞI TARAYICI UYARISI
@@ -28,14 +28,12 @@
     var ilkBulutSenkronuTamam = false;
 
     // SAYFAYI UYUTMAMAK İÇİN SAHTE HAREKET GÖNDER (Yenileme yapmaz)
-    if (window.location.href.indexOf("yemeksepeti.com") !== -1) {
-        setInterval(function() {
-            try {
-                window.dispatchEvent(new Event('mousemove'));
-                document.dispatchEvent(new Event('visibilitychange'));
-            } catch(e) {}
-        }, 25 * 1000);
-    }
+    setInterval(function() {
+        try {
+            window.dispatchEvent(new Event('mousemove'));
+            document.dispatchEvent(new Event('visibilitychange'));
+        } catch(e) {}
+    }, 25 * 1000);
 
     // TÜM TÜRKİYE AKTİF MAĞAZA LİSTESİ (25 İL - 101 MAĞAZA)
     var VARSAYILAN_MAGAZALAR = [
@@ -352,7 +350,6 @@
         } catch(e) {}
     }
 
-    // İL BAZLI GRUPLANMIŞ MAĞAZA SEÇİM HTML'İ OLUŞTUR
     function buildMagazaOptionsHtml(magazalar, savedDepo) {
         var gruplar = {};
         magazalar.forEach(function(m) {
@@ -524,7 +521,24 @@
         if (el) el.innerText = "Bugün Yakalanan: " + bugunSayac + " Adet";
     }
 
+    // HEM YENİ DMARTS PORTAL (ORDER HISTORY) HEM ESKİ PANEL DESTEĞİ
     function devamEdiyorAktifMi() {
+        var headers = document.querySelectorAll('th, div[role="columnheader"]');
+        var hasCustomerHeader = false;
+        var hasOrderHeader = false;
+
+        for (var h = 0; h < headers.length; h++) {
+            var hTxt = norm(headers[h].innerText || headers[h].textContent || "");
+            if (hTxt === "customer" || hTxt.includes("customer")) hasCustomerHeader = true;
+            if (hTxt === "order #" || hTxt.includes("order #") || hTxt === "order") hasOrderHeader = true;
+        }
+
+        // Yeni DMarts Portal (Order history) aktifse doğrudan çalış
+        if (hasCustomerHeader && hasOrderHeader) {
+            return true;
+        }
+
+        // Eski panel uyumluluğu
         var allEls = document.querySelectorAll('button, [role="tab"], a, div, span');
         for (var i = 0; i < allEls.length; i++) {
             var el = allEls[i];
@@ -550,32 +564,28 @@
         }
 
         var pageText = document.documentElement.innerText || "";
-        var digerSekmeAktifMi = false;
-        ["İade için beklemede", "Onay bekleyen", "Tümü"].forEach(function(sekmeAdi) {
-            allEls.forEach(function(el) {
-                if (el.children.length === 0 && (el.textContent || "").trim() === sekmeAdi) {
-                    var p = el.parentElement;
-                    if (p && window.getComputedStyle(p).backgroundColor === "rgb(0, 0, 0)") digerSekmeAktifMi = true;
-                }
-            });
-        });
-
-        if (!digerSekmeAktifMi && pageText.includes("KALAN ZAMAN") && (pageText.includes("Atanmamış") || pageText.includes("Başladı") || pageText.includes("Beklemede"))) {
+        if (pageText.includes("KALAN ZAMAN") && (pageText.includes("Atanmamış") || pageText.includes("Başladı") || pageText.includes("Beklemede"))) {
             return true;
         }
 
         return false;
     }
 
-    function getMusteriSutunIndeksi() {
+    function getSutunIndeksleri() {
         var headers = document.querySelectorAll('th, div[role="columnheader"]');
+        var musteriIdx = 6;
+        var stageIdx = -1;
+
         for (var i = 0; i < headers.length; i++) {
             var hTxt = norm(headers[i].innerText || headers[i].textContent || "");
-            if (hTxt === "musteri" || hTxt.includes("musteri")) {
-                return i;
+            if (hTxt === "customer" || hTxt.includes("customer") || hTxt === "musteri" || hTxt.includes("musteri")) {
+                musteriIdx = i;
+            }
+            if (hTxt === "stage" || hTxt === "durum") {
+                stageIdx = i;
             }
         }
-        return 6;
+        return { musteriIdx: musteriIdx, stageIdx: stageIdx };
     }
 
     function musteriKayitEkle(musteriAdi) {
@@ -617,7 +627,7 @@
                 <div id="ys-f-header">
                     <div class="ys-f-header-title">
                         <span id="ys-f-cloud-dot" title="Bulut Senkronizasyonu Aktif"></span>
-                        <span class="ys-f-brand-mini">çarşı</span>
+                        <span class="ys-f-brand-mini">DMarts</span>
                         <span id="ys-f-title-txt">Fraud Takip</span>
                     </div>
                     <div style="display:flex; align-items:center;">
@@ -626,7 +636,7 @@
                     </div>
                 </div>
                 <div id="ys-f-body">
-                    <div id="ys-f-tab-status" class="ys-tab-inactive">⏳ Sekme kontrol ediliyor...</div>
+                    <div id="ys-f-tab-status" class="ys-tab-inactive">⏳ Panel kontrol ediliyor...</div>
                     <div style="display:flex; gap:6px; margin-bottom:8px;">
                         <button class="ys-f-btn-sub" id="ys-f-test-sound" style="flex:1;">📢 Alarm + Ses</button>
                         <select id="ys-f-sound-mode" style="width:85px; font-size:10px; font-weight:700; border-radius:10px; border:1px solid #e2e8f0; padding:0 8px; outline:none; background:#f8fafc;">
@@ -819,11 +829,11 @@
             if (statusEl) {
                 if (aktifMi) {
                     statusEl.className = "ys-tab-active";
-                    statusEl.innerText = "🟢 Devam Ediyor Açık (Çapraz Tarama Aktif)";
+                    statusEl.innerText = "🟢 DMarts Portal Açık (Çapraz Tarama Aktif)";
                     if (titleEl) titleEl.innerText = "Fraud Takip [AKTİF]";
                 } else {
                     statusEl.className = "ys-tab-inactive";
-                    statusEl.innerText = "⏸️ Beklemede ('Devam ediyor' sekmesine geçin)";
+                    statusEl.innerText = "⏸️ Beklemede ('Order history' sekmesine geçin)";
                     if (titleEl) titleEl.innerText = "Fraud Takip [PASİF]";
                 }
             }
@@ -834,7 +844,9 @@
             }
 
             var TUM_BULUT_LISTESI = getListe();
-            var musteriColIdx = getMusteriSutunIndeksi();
+            var idxObj = getSutunIndeksleri();
+            var musteriColIdx = idxObj.musteriIdx;
+            var stageColIdx = idxObj.stageIdx;
             var rows = document.querySelectorAll('tbody tr, div[role="row"]');
 
             rows.forEach(function(rowEl) {
@@ -879,6 +891,10 @@
                     musteriCell.appendChild(qBtn);
                 }
 
+                // Sipariş durumunu kontrol et (Bitmiş veya İptal siparişlerde siren çalmasın)
+                var stageTxt = (stageColIdx !== -1 && cells[stageColIdx]) ? norm(cells[stageColIdx].innerText || "") : "";
+                var bitmisSiparisMi = (stageTxt === "successful" || stageTxt === "cancelled" || stageTxt === "iptal" || stageTxt === "teslim edildi");
+
                 var musteriNorm = norm(rawName);
                 var eslesenKayit = TUM_BULUT_LISTESI.find(function(kayit) {
                     var isimNorm = norm(kayit.name);
@@ -900,10 +916,12 @@
 
                     if (!tespitEdilenler.has(orderKey)) {
                         tespitEdilenler.add(orderKey);
-                        bugunSayac++;
-                        sayacGuncelle();
-                        acilDurumAlarmiCal();
-                        toastGoster("🚨 DİKKAT! Fraud Müşteri (" + rawName + " - Kayıt: " + eslesenKayit.store + ")");
+                        if (!bitmisSiparisMi) {
+                            bugunSayac++;
+                            sayacGuncelle();
+                            acilDurumAlarmiCal();
+                            toastGoster("🚨 DİKKAT! Fraud Müşteri (" + rawName + " - Kayıt: " + eslesenKayit.store + ")");
+                        }
                     }
                 } else {
                     if (mevcutRozet) {
