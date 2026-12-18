@@ -611,7 +611,7 @@ footer{
         return '<tr><td>'+esc(s.prov)+'</td><td><strong>'+esc(s.store)+'</strong></td><td><span class="p ps">Son 24 saatte sinyal yok</span></td></tr>';
       }).join(""):'<tr><td colspan="3" class="empty">Tüm şubeler son 24 saatte sinyal gönderdi!</td></tr>';
     }else{
-      th.innerHTML="<tr><th>İl</th><th>Mağaza</th><th>Durum</th><th class="num">Açık Ekran</th><th>Son Sinyal</th><th>Sürüm</th></tr>";
+      th.innerHTML='<tr><th>İl</th><th>Mağaza</th><th>Durum</th><th class="num">Açık Ekran</th><th>Son Sinyal</th><th>Sürüm</th></tr>';
       tb.innerHTML=B.allRows.length?B.allRows.map(function(r){
         var badge=r.status==="online"?'<span class="p pg">● Çevrimiçi'+(r.scanning?" (Taramada)":" (Beklemede)")+'</span>':(r.status==="off24"?'<span class="p pa">Bugün Kapandı</span>':'<span class="p ps">Sinyal Yok</span>');
         return '<tr><td>'+esc(r.prov)+'</td><td><strong>'+esc(r.store)+'</strong></td><td>'+badge+'</td><td class="num">'+r.screens+'</td><td>'+esc(r.lastTs?relTime(r.lastTs,now):"—")+'</td><td>'+(r.ver!=="—"?'<code>v'+esc(r.ver)+'</code>':"—")+'</td></tr>';
