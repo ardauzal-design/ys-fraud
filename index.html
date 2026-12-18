@@ -3,94 +3,337 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DMarts Fraud Takip — Canlı Yönetim Raporu</title>
+<title>Yemeksepeti Market — Çapraz Mağaza Fraud Takip Raporu</title>
 <style>
-:root{--red:#ea002a;--rd:#b91c1c;--s9:#0f172a;--s8:#1e293b;--s6:#475569;--s5:#64748b;--s2:#e2e8f0;--s1:#f1f5f9;--bg:#f8fafc;--grn:#059669;--amb:#d97706;--blu:#2563eb}
+:root{
+  --ys:#e9002e;
+  --ys-pink:#d60045;
+  --ys-dark:#c40026;
+  --ys-soft:#fff0f3;
+  --ys-border:#fecdd6;
+  --ink:#1f242b;
+  --sub:#5a6270;
+  --muted:#8b93a1;
+  --line:#eceef2;
+  --line-2:#dfe3ea;
+  --bg:#f7f7f9;
+  --card:#ffffff;
+  --green:#059669;
+  --green-soft:#ecfdf5;
+  --amber:#d97706;
+  --amber-soft:#fffbeb;
+  --blue:#2563eb;
+  --blue-soft:#eff6ff;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--s9);line-height:1.45}
-header{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:16px 24px;border-bottom:4px solid var(--red);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px}.pill-brand{background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:5px 10px;border-radius:8px}
-.brand h1{font-size:18px;font-weight:800}.brand p{font-size:12px;color:#cbd5e1;margin-top:2px}
-.actions{display:flex;flex-wrap:wrap;gap:8px}
-.btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;padding:8px 13px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
-.btn:hover{background:rgba(255,255,255,.2)}.btn-p{background:var(--red);border-color:var(--red)}.btn-p:hover{background:#c80024}
-.wrap{max-width:1360px;margin:0 auto;padding:18px 20px 36px}
-.sbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:14px;font-size:12px;color:var(--s6)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:6px;box-shadow:0 0 8px #10b981}.dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
-.flt{background:#fff;border:1px solid var(--s2);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
-.flt select,.flt input[type=text]{padding:7px 10px;border:1px solid var(--s2);border-radius:8px;font-size:12px;font-weight:600;color:var(--s9);background:var(--bg);outline:none}
-.flt input[type=text]{flex:1;min-width:190px}
-.mtog{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:var(--s1);padding:7px 10px;border-radius:8px;cursor:pointer;user-select:none}
-.mtog input{accent-color:var(--red)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-@media(max-width:960px){.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:1fr}}
-.kpi{background:#fff;border:1px solid var(--s2);border-top:3px solid var(--s9);border-radius:13px;padding:14px 16px}
-.kpi.red{border-top-color:var(--red)}.kpi.amb{border-top-color:var(--amb)}.kpi.grn{border-top-color:var(--grn)}
-.klbl{font-size:11px;font-weight:800;color:var(--s5);text-transform:uppercase}.kval{font-size:24px;font-weight:900;margin-top:5px}.kpi.red .kval{color:var(--rd)}.ksub{font-size:12px;color:var(--s6);margin-top:3px;font-weight:600}
-.charts{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:12px;margin-bottom:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.45;
+}
+header{
+  background:linear-gradient(135deg,#e9002e 0%,#d60045 100%);
+  color:#fff;padding:18px 28px;
+  box-shadow:0 6px 20px rgba(233,0,46,.18);
+}
+.hdr-inner{
+  max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo-lockup{display:flex;align-items:center;gap:6px}
+.wordmark{
+  font-size:21px;font-weight:800;font-style:italic;letter-spacing:-.5px;line-height:1;color:#fff;
+}
+.market-pill{
+  background:#fff;color:var(--ys);font-size:12px;font-weight:900;
+  padding:3px 9px;border-radius:8px;letter-spacing:-.1px;
+  box-shadow:0 2px 6px rgba(0,0,0,.14);
+}
+.hdr-divider{width:1px;height:28px;background:rgba(255,255,255,.32);margin:0 2px}
+.hdr-titles h1{font-size:16px;font-weight:800;letter-spacing:-.2px}
+.hdr-titles p{font-size:11.5px;color:rgba(255,255,255,.88);margin-top:1px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{
+  border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.16);
+  color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;
+  cursor:pointer;transition:.15s;backdrop-filter:blur(4px);
+}
+.btn:hover{background:rgba(255,255,255,.28)}
+.btn-white{background:#fff;color:var(--ys);border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn-white:hover{background:#fff5f7}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 24px 40px}
+
+.sbar{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:14px;font-size:12px;color:var(--sub);
+  box-shadow:0 2px 8px rgba(31,36,43,.03);
+}
+.sbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{
+  display:inline-block;width:9px;height:9px;border-radius:50%;
+  background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18);
+}
+.dot.err{background:var(--ys);box-shadow:0 0 0 3px rgba(233,0,46,.18)}
+.health-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hchip{
+  font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:#f3f4f6;color:var(--sub);border:1px solid var(--line);
+}
+.hchip.ok{background:var(--green-soft);color:var(--green);border-color:#a7f3d0}
+.hchip.bad{background:var(--ys-soft);color:var(--ys-dark);border-color:var(--ys-border)}
+.hchip.kvkk{background:#f3f4f6;color:var(--ink)}
+
+#err-banner{
+  display:none;background:var(--amber-soft);border:1px solid #fcd34d;
+  color:#92400e;border-radius:12px;padding:10px 14px;margin-bottom:14px;
+  font-size:12px;font-weight:600;
+}
+
+.flt{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  margin-bottom:16px;box-shadow:0 2px 8px rgba(31,36,43,.03);
+}
+.flt select,.flt input[type=text]{
+  padding:8px 11px;border:1px solid var(--line-2);border-radius:10px;
+  font-size:12px;font-weight:600;color:var(--ink);background:#f9fafb;outline:none;
+}
+.flt select:focus,.flt input[type=text]:focus{
+  border-color:var(--ys);background:#fff;box-shadow:0 0 0 3px rgba(233,0,46,.08);
+}
+.flt input[type=text]{flex:1;min-width:200px}
+.pill-toggle{
+  display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  color:var(--ink);background:#f3f4f6;padding:7px 12px;border-radius:999px;
+  cursor:pointer;user-select:none;border:1px solid var(--line);
+}
+.pill-toggle input{accent-color:var(--ys);cursor:pointer}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:960px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px 18px;box-shadow:0 2px 10px rgba(31,36,43,.035);
+  position:relative;overflow:hidden;
+}
+.kpi.red{background:linear-gradient(180deg,#fff5f7 0%,#ffffff 100%);border-color:var(--ys-border)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.klbl{font-size:11px;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:.35px}
+.kico{
+  width:28px;height:28px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-size:14px;background:#f3f4f6;
+}
+.kpi.red .kico{background:#ffe4ea}
+.kpi.amb .kico{background:var(--amber-soft)}
+.kpi.grn .kico{background:var(--green-soft)}
+.kval{
+  font-size:26px;font-weight:900;color:var(--ink);margin-top:8px;
+  letter-spacing:-.5px;font-variant-numeric:tabular-nums;
+}
+.kpi.red .kval{color:var(--ys)}
+.ksub{font-size:12px;color:var(--sub);margin-top:4px;font-weight:600}
+
+.charts{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:14px;margin-bottom:16px}
 @media(max-width:1100px){.charts{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--s2);border-radius:13px;padding:14px 16px}
-.card h2{font-size:13px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between}.card h2 span{font-size:11px;color:var(--s5);font-weight:600}
-.brow{margin-bottom:8px}.bmeta{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:3px}.bmeta .v{color:var(--s6)}
-.btrk{background:var(--s1);border-radius:999px;height:8px;overflow:hidden}.bfill{height:100%;background:var(--red);border-radius:999px}.bfill.blu{background:var(--blu)}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.tbtn{background:#fff;border:1px solid var(--s2);color:var(--s6);padding:7px 13px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}
-.tbtn.active{background:var(--s9);color:#fff;border-color:var(--s9)}
-.twrap{overflow-x:auto;border:1px solid var(--s2);border-radius:12px;background:#fff}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px 18px;box-shadow:0 2px 10px rgba(31,36,43,.03);
+}
+.card h2{
+  font-size:13.5px;font-weight:800;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.card h2 span{font-size:11px;color:var(--muted);font-weight:600}
+.brow{margin-bottom:9px}
+.bmeta{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px}
+.bmeta .v{color:var(--sub);font-variant-numeric:tabular-nums}
+.btrk{background:#f1f2f5;border-radius:999px;height:9px;overflow:hidden}
+.bfill{height:100%;background:linear-gradient(90deg,var(--ys),var(--ys-pink));border-radius:999px;transition:width .3s ease}
+.bfill.blu{background:linear-gradient(90deg,#2563eb,#3b82f6)}
+
+.tabs{
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;
+  background:#eceef2;padding:4px;border-radius:14px;width:fit-content;max-width:100%;
+}
+.tbtn{
+  background:transparent;border:none;color:var(--sub);
+  padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;
+}
+.tbtn:hover{color:var(--ink)}
+.tbtn.active{
+  background:#fff;color:var(--ys);box-shadow:0 2px 6px rgba(31,36,43,.08);
+}
+.tcnt{
+  background:#dfe3ea;color:var(--ink);font-size:10px;font-weight:900;
+  padding:1px 6px;border-radius:999px;
+}
+.tbtn.active .tcnt{background:var(--ys-soft);color:var(--ys-dark)}
+
+.twrap{
+  overflow-x:auto;border:1px solid var(--line);border-radius:16px;
+  background:var(--card);box-shadow:0 2px 10px rgba(31,36,43,.03);
+}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th{background:var(--s1);color:var(--s6);font-size:10.5px;font-weight:800;text-transform:uppercase;text-align:left;padding:9px 11px;border-bottom:1px solid var(--s2);white-space:nowrap}
-td{padding:9px 11px;border-bottom:1px solid #f1f5f9;vertical-align:middle}tr:last-child td{border-bottom:none}.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
-.p{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
-.pr{background:#fee2e2;color:#b91c1c}.pg{background:#d1fae5;color:#047857}.pa{background:#fef3c7;color:#92400e}.pb{background:#dbeafe;color:#1d4ed8}.ps{background:var(--s1);color:var(--s6)}
-.empty{text-align:center;padding:24px 12px;color:var(--s5);font-size:13px}.tpan{display:none}.tpan.active{display:block}
-footer{text-align:center;font-size:11px;color:var(--s5);margin-top:22px;padding-top:12px;border-top:1px solid var(--s2)}
-@media print{header{background:#0f172a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions,.flt,.tabs{display:none!important}.tpan{display:block!important;margin-bottom:14px}.kpi,.card,.twrap{break-inside:avoid}}
+th{
+  background:#f9fafb;color:var(--sub);font-size:10.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.3px;text-align:left;
+  padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{padding:11px 13px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#fff8fa}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+code{background:#f3f4f6;color:var(--ys-dark);padding:2px 6px;border-radius:6px;font-weight:700;font-size:11.5px}
+
+.p{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}
+.pr{background:var(--ys-soft);color:var(--ys-dark);border:1px solid var(--ys-border)}
+.pg{background:var(--green-soft);color:var(--green)}
+.pa{background:var(--amber-soft);color:#92400e;border:1px solid #fde68a}
+.pb{background:var(--blue-soft);color:#1d4ed8}
+.ps{background:#f3f4f6;color:var(--sub)}
+
+.empty{text-align:center;padding:30px 18px;color:var(--sub);font-size:12.5px}
+.empty-box{
+  max-width:640px;margin:0 auto;background:#fff8fa;border:1px dashed var(--ys-border);
+  border-radius:14px;padding:18px 20px;line-height:1.55;
+}
+.empty-box strong{color:var(--ink)}
+.empty-cta{
+  display:inline-block;margin-top:10px;background:var(--ys);color:#fff;
+  border:none;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;
+  cursor:pointer;box-shadow:0 3px 10px rgba(233,0,46,.22);
+}
+.empty-cta:hover{background:var(--ys-dark)}
+
+footer{
+  text-align:center;font-size:11px;color:var(--muted);
+  margin-top:24px;padding-top:14px;border-top:1px solid var(--line);
+}
+.tpan{display:none}.tpan.active{display:block}
+@media print{
+  header{background:var(--ys)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .actions,.flt,.tabs,#err-banner{display:none!important}
+  .tpan{display:block!important;margin-bottom:14px}
+  .kpi,.card,.twrap{break-inside:avoid;box-shadow:none}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="pill-brand">DMarts</span><div><h1>Çapraz Mağaza Fraud Takip — Canlı Yönetim Raporu</h1><p>Salt Okunur Yönetici Paneli • 25 İl / 101 Aktif Mağaza (v2.0)</p></div></div>
-  <div class="actions"><button class="btn" id="btn-ref">🔄 Yenile</button><button class="btn" id="btn-csv">📥 Excel / CSV İndir</button><button class="btn btn-p" id="btn-prt">🖨️ PDF / Yazdır</button></div>
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="logo-lockup">
+        <span class="wordmark">yemeksepeti</span>
+        <span class="market-pill">market</span>
+      </div>
+      <div class="hdr-divider"></div>
+      <div class="hdr-titles">
+        <h1>Çapraz Mağaza Fraud Takip Raporu</h1>
+        <p>Salt Okunur Yönetim Ekranı • 25 İl / 101 Aktif Mağaza • v2.1</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btn-ref">🔄 Yenile</button>
+      <button class="btn" id="btn-csv">📥 Excel / CSV</button>
+      <button class="btn btn-white" id="btn-prt">🖨️ PDF / Yazdır</button>
+    </div>
+  </div>
 </header>
+
 <div class="wrap">
-  <div class="sbar"><div><span class="dot" id="ldot"></span><span id="stxt">Bulut verileri yükleniyor...</span></div><div id="kvkk-lbl">KVKK Modu: kontrol ediliyor...</div></div>
+  <div class="sbar">
+    <div class="sbar-left">
+      <span class="dot" id="ldot"></span>
+      <span id="stxt">Bulut verileri yükleniyor...</span>
+    </div>
+    <div class="health-row">
+      <span class="hchip" id="hc-list">Liste …</span>
+      <span class="hchip" id="hc-det">Yakalamalar …</span>
+      <span class="hchip" id="hc-aud">Audit Log …</span>
+      <span class="hchip kvkk" id="kvkk-lbl">KVKK: kontrol…</span>
+    </div>
+  </div>
+
+  <div id="err-banner"></div>
+
   <div class="flt">
-    <select id="f-date"><option value="all">Tüm Zamanlar</option><option value="month">Bu Ay</option><option value="7d">Son 7 Gün</option><option value="today">Bugün</option></select>
+    <select id="f-date">
+      <option value="all">Tüm Zamanlar</option>
+      <option value="month">Bu Ay</option>
+      <option value="7d">Son 7 Gün</option>
+      <option value="today">Bugün</option>
+    </select>
     <select id="f-prov"><option value="">Tüm İller (25)</option></select>
     <select id="f-store"><option value="">Tüm Mağazalar</option></select>
     <select id="f-cat"><option value="">Tüm Kategoriler</option></select>
     <input type="text" id="f-q" placeholder="🔍 Sipariş ID, mağaza, kategori veya not ara...">
-    <label class="mtog" title="Müşteri isimlerini gizler"><input type="checkbox" id="f-mask" checked><span>KVKK Maskele</span></label>
+    <label class="pill-toggle" title="Müşteri isimlerini maskeli gösterir (D*** T***)">
+      <input type="checkbox" id="f-mask" checked>
+      <span>KVKK Maskele</span>
+    </label>
+    <label class="pill-toggle" title="Raporu 60 saniyede bir otomatik yeniler">
+      <input type="checkbox" id="f-auto">
+      <span>Oto Yenile</span>
+    </label>
   </div>
+
   <div class="kpis">
-    <div class="kpi red"><div class="klbl">Aktif Risk (Önlenen Zarar Adayı)</div><div class="kval" id="k-atl">₺0,00</div><div class="ksub" id="k-acnt">0 aktif sipariş tespiti</div></div>
-    <div class="kpi"><div class="klbl">Toplam Şüpheli Hacim</div><div class="kval" id="k-ttl">₺0,00</div><div class="ksub" id="k-tcnt">0 toplam eşleşen sipariş</div></div>
-    <div class="kpi amb"><div class="klbl">Kara Liste &amp; Çapraz Vakalar</div><div class="kval" id="k-lcnt">0</div><div class="ksub" id="k-mcnt">0 çapraz mağaza vakası (2+ şube)</div></div>
-    <div class="kpi grn"><div class="klbl">Aktif Şebeke Kapsamı</div><div class="kval" id="k-scov">0 / 101</div><div class="ksub" id="k-ccov">0 / 25 il veri üretti</div></div>
+    <div class="kpi red">
+      <div class="kpi-top"><span class="klbl">Aktif Risk (Önlenen Zarar Adayı)</span><span class="kico">🛡️</span></div>
+      <div class="kval" id="k-atl">₺0,00</div>
+      <div class="ksub" id="k-acnt">0 aktif sipariş tespiti</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span class="klbl">Toplam Şüpheli Hacim</span><span class="kico">💳</span></div>
+      <div class="kval" id="k-ttl">₺0,00</div>
+      <div class="ksub" id="k-tcnt">0 toplam eşleşen sipariş</div>
+    </div>
+    <div class="kpi amb">
+      <div class="kpi-top"><span class="klbl">Kara Liste &amp; Çapraz Vakalar</span><span class="kico">🔁</span></div>
+      <div class="kval" id="k-lcnt">0</div>
+      <div class="ksub" id="k-mcnt">0 çapraz mağaza vakası (2+ şube)</div>
+    </div>
+    <div class="kpi grn">
+      <div class="kpi-top"><span class="klbl">Aktif Şebeke Kapsamı</span><span class="kico">📍</span></div>
+      <div class="kval" id="k-scov">0 / 101</div>
+      <div class="ksub" id="k-ccov">0 / 25 il veri üretti</div>
+    </div>
   </div>
+
   <div class="charts">
     <div class="card"><h2>İl Bazlı Dağılım (İlk 8) <span id="cp-sub">Tutar / Tespit</span></h2><div id="c-prov"></div></div>
     <div class="card"><h2>Vaka Kategorileri <span>Kayıt Sayısı</span></h2><div id="c-cat"></div></div>
     <div class="card"><h2>Son 14 Günlük Tespit Trendi <span>Günlük Adet</span></h2><div id="c-tr"></div></div>
   </div>
+
   <div class="tabs">
-    <button class="tbtn active" data-t="yak">🚨 Yakalamalar (Siparişler)</button>
-    <button class="tbtn" data-t="cap">🔁 Çapraz / Seri Vakalar</button>
+    <button class="tbtn active" data-t="yak">🚨 Yakalamalar <span class="tcnt" id="cnt-yak">0</span></button>
+    <button class="tbtn" data-t="cap">🔁 Çapraz Vakalar <span class="tcnt" id="cnt-cap">0</span></button>
     <button class="tbtn" data-t="mag">🏢 İl &amp; Mağaza Özeti</button>
-    <button class="tbtn" data-t="hav">📋 Kara Liste Havuzu</button>
-    <button class="tbtn" data-t="aud">📜 Audit Log</button>
+    <button class="tbtn" data-t="hav">📋 Kara Liste Havuzu <span class="tcnt" id="cnt-hav">0</span></button>
+    <button class="tbtn" data-t="aud">📜 Audit Log <span class="tcnt" id="cnt-aud">0</span></button>
   </div>
+
   <div class="tpan active" id="t-yak"><div class="twrap"><table><thead><tr><th>Tarih</th><th>Tespit Eden Mağaza</th><th>Sipariş ID</th><th>Müşteri</th><th>Kategori</th><th>Durum</th><th class="num">Tutar</th><th>İlk Ekleyen Şube</th></tr></thead><tbody id="tb-yak"></tbody></table></div></div>
   <div class="tpan" id="t-cap"><div class="twrap"><table><thead><tr><th>Müşteri</th><th>Mağaza Sayısı</th><th>Mağazalar</th><th>Kayıt / Tespit</th><th class="num">Toplam Tutar</th><th>Kategori</th></tr></thead><tbody id="tb-cap"></tbody></table></div></div>
   <div class="tpan" id="t-mag"><div class="twrap"><table><thead><tr><th>İl</th><th>Mağaza</th><th class="num">Eklenen Kayıt</th><th class="num">Tespit Sipariş</th><th class="num">Aktif Risk (₺)</th><th class="num">Toplam Hacim (₺)</th></tr></thead><tbody id="tb-mag"></tbody></table></div></div>
   <div class="tpan" id="t-hav"><div class="twrap"><table><thead><tr><th>Müşteri</th><th>Ekleyen Mağaza</th><th>Kategori</th><th>Not</th><th>Tarih</th><th>KVKK</th></tr></thead><tbody id="tb-hav"></tbody></table></div></div>
   <div class="tpan" id="t-aud"><div class="twrap"><table><thead><tr><th>Zaman</th><th>İşlem</th><th>Mağaza</th><th>Operatör</th><th>Hedef (Maskeli)</th><th>Kategori / Detay</th></tr></thead><tbody id="tb-aud"></tbody></table></div></div>
-  <footer>DMarts Fraud Takip v2.0 • Veriler Firebase (europe-west1) üzerinden salt okunur çekilir; hiçbir veri değiştirilmez.<br>"Aktif Risk" yalnızca <em>Successful / Cancelled</em> dışındaki açık siparişleri kapsar.</footer>
+
+  <footer>
+    Yemeksepeti Market • DMarts Çapraz Mağaza Fraud Takip v2.1 • Veriler Firebase (europe-west1) üzerinden salt okunur çekilir; hiçbir veri değiştirilmez.<br>
+    Not: "Aktif Risk" yalnızca <em>Successful / Cancelled</em> dışındaki açık siparişleri kapsar. Manuel veya test amaçlı eklenen kayıtlar önce <strong>Kara Liste Havuzu</strong> sekmesinde yer alır; sipariş tablosunda eşleşme oluştuğunda <strong>Yakalamalar</strong> sekmesine düşer.
+  </footer>
 </div>
+
 <script>
 (function(){
   var FB="https://balcova-pano-default-rtdb.europe-west1.firebasedatabase.app",ST_MAX=101,CT_MAX=25;
   var S={list:[],det:[],aud:[],stores:[],hashOnly:false};
+  var autoTimer=null;
   var $=function(id){return document.getElementById(id)};
   var esc=function(s){return s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")};
   var norm=function(s){return !s?"":String(s).replace(/İ/g,"i").replace(/I/g,"i").replace(/ı/g,"i").replace(/Ğ/g,"g").replace(/ğ/g,"g").replace(/Ü/g,"u").replace(/ü/g,"u").replace(/Ş/g,"s").replace(/ş/g,"s").replace(/Ö/g,"o").replace(/ö/g,"o").replace(/Ç/g,"c").replace(/ç/g,"c").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()};
@@ -101,23 +344,37 @@ footer{text-align:center;font-size:11px;color:var(--s5);margin-top:22px;padding-
   var provOf=function(st){var m=String(st||"").match(/\(([^)]+)\)\s*$/);return m?m[1].trim():"Diğer"};
   var dKey=function(back){var d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
   var dOk=function(dk,f){if(f==="all")return true;if(!dk)return false;var t=dKey(0);return f==="today"?dk===t:f==="month"?dk.slice(0,7)===t.slice(0,7):f==="7d"?(dk>=dKey(6)&&dk<=t):true};
+
+  function openTab(tName){
+    document.querySelectorAll(".tbtn,.tpan").forEach(function(e){e.classList.remove("active")});
+    var btn=document.querySelector('.tbtn[data-t="'+tName+'"]');
+    if(btn)btn.classList.add("active");
+    var pan=$("t-"+tName);
+    if(pan)pan.classList.add("active");
+  }
+
   function normList(raw){
     var arr=Array.isArray(raw)?raw:(raw&&typeof raw==="object"?Object.keys(raw).map(function(k){return raw[k]}):[]);
     return arr.map(function(x){
-      if(typeof x==="string")return {name:x,nameMasked:mask(x),store:"Ortak Havuz",category:"Belirtilmedi"};
+      if(typeof x==="string"){var s=x.trim();return s?{name:s,nameMasked:mask(s),store:"Ortak Havuz",category:"Belirtilmedi"}:null}
       if(x&&typeof x==="object"&&(x.name||x.hash||x.nameMasked)){var o=Object.assign({},x);o.store=o.store||"Ortak Havuz";o.category=o.category||"Belirtilmedi";if(!o.nameMasked&&o.name)o.nameMasked=mask(o.name);return o}
       return null;
     }).filter(Boolean);
   }
   function flatDet(raw){
     var out=[];if(!raw||typeof raw!=="object")return out;
-    Object.keys(raw).forEach(function(k){var v=raw[k];if(!v||typeof v!=="object")return;if(v.orderId)out.push(v);else Object.keys(v).forEach(function(ok){if(v[ok]&&v[ok].orderId)out.push(v[ok])})});
+    Object.keys(raw).forEach(function(k){
+      var v=raw[k];if(!v||typeof v!=="object")return;
+      if(v.orderId)out.push(v);
+      else Object.keys(v).forEach(function(ok){if(v[ok]&&typeof v[ok]==="object"&&v[ok].orderId)out.push(v[ok])});
+    });
     return out.sort(function(a,b){return String(b.detectedAt||"").localeCompare(String(a.detectedAt||""))});
   }
   function flatAud(raw){
     if(!raw||typeof raw!=="object")return [];
     return Object.keys(raw).map(function(k){return raw[k]}).filter(function(x){return x&&typeof x==="object"}).sort(function(a,b){return String(b.timestamp||"").localeCompare(String(a.timestamp||""))});
   }
+
   function fillSel(id,set,lbl){
     var el=$(id),prev=el.value,arr=Array.from(set).filter(Boolean).sort(function(a,b){return a.localeCompare(b,"tr")});
     el.innerHTML='<option value="">'+esc(lbl)+'</option>'+arr.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("");
@@ -128,8 +385,11 @@ footer{text-align:center;font-size:11px;color:var(--s5);margin-top:22px;padding-
     S.list.forEach(function(x){ss.add(x.store);ps.add(provOf(x.store));if(x.category)cs.add(x.category)});
     S.det.forEach(function(y){if(y.store){ss.add(y.store);ps.add(y.province||provOf(y.store))}if(y.category)cs.add(y.category)});
     S.stores.forEach(function(s){ss.add(s);ps.add(provOf(s))});
-    fillSel("f-prov",ps,"Tüm İller ("+ps.size+")");fillSel("f-store",ss,"Tüm Mağazalar ("+ss.size+")");fillSel("f-cat",cs,"Tüm Kategoriler");
+    fillSel("f-prov",ps,"Tüm İller ("+ps.size+")");
+    fillSel("f-store",ss,"Tüm Mağazalar ("+ss.size+")");
+    fillSel("f-cat",cs,"Tüm Kategoriler");
   }
+
   function filtered(){
     var df=$("f-date").value,pf=$("f-prov").value,sf=$("f-store").value,cf=$("f-cat").value,q=norm($("f-q").value);
     var det=S.det.filter(function(y){
@@ -149,66 +409,191 @@ footer{text-align:center;font-size:11px;color:var(--s5);margin-top:22px;padding-
     });
     return {det:det,list:list,aud:aud};
   }
+
   function bars(id,arr,cls,fmt){
     var el=$(id);if(!arr.length){el.innerHTML='<div class="empty">Henüz veri yok.</div>';return}
     var mx=Math.max.apply(null,arr.map(function(e){return e.v}))||1;
-    el.innerHTML=arr.map(function(e){return '<div class="brow"><div class="bmeta"><span>'+esc(e.l)+'</span><span class="v">'+esc(fmt(e))+'</span></div><div class="btrk"><div class="bfill '+cls+'" style="width:'+Math.max(2,Math.round(e.v/mx*100))+'%"></div></div></div>'}).join("");
+    el.innerHTML=arr.map(function(e){
+      return '<div class="brow"><div class="bmeta"><span>'+esc(e.l)+'</span><span class="v">'+esc(fmt(e))+'</span></div><div class="btrk"><div class="bfill '+cls+'" style="width:'+Math.max(2,Math.round(e.v/mx*100))+'%"></div></div></div>';
+    }).join("");
   }
+
   function trend(det){
     var days=[],cnt={};for(var i=13;i>=0;i--){var k=dKey(i);days.push(k);cnt[k]=0}
     det.forEach(function(y){var k=y.dateKey||(y.detectedAt?y.detectedAt.slice(0,10):"");if(cnt[k]!==undefined)cnt[k]++});
     var mx=Math.max.apply(null,days.map(function(d){return cnt[d]}))||1,W=420,H=146,pB=26,pT=18,gap=6,bw=(W-16-gap*13)/14,ph=H-pB-pT;
-    var r=days.map(function(d,idx){var c=cnt[d],bh=c>0?Math.max(4,c/mx*ph):2,x=8+idx*(bw+gap),y=pT+ph-bh;return '<g><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="4" fill="'+(c>0?"#ea002a":"#e2e8f0")+'"><title>'+d+': '+c+'</title></rect>'+(c>0?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#0f172a">'+c+'</text>':'')+((idx%2===0||idx===13)?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" fill="#64748b">'+d.slice(8)+'.'+d.slice(5,7)+'</text>':'')+'</g>'}).join("");
+    var r=days.map(function(d,idx){
+      var c=cnt[d],bh=c>0?Math.max(4,c/mx*ph):2,x=8+idx*(bw+gap),y=pT+ph-bh;
+      return '<g><rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="4" fill="'+(c>0?"#e9002e":"#e5e7eb")+'"><title>'+d+': '+c+' tespit</title></rect>'+
+        (c>0?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#1f242b">'+c+'</text>':'')+
+        ((idx%2===0||idx===13)?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" fill="#6b7280">'+d.slice(8)+'.'+d.slice(5,7)+'</text>':'')+'</g>';
+    }).join("");
     $("c-tr").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+r+'</svg>';
   }
+
   function cross(list,det){
-    var g={},al={};function G(k,o){if(!g[k])g[k]={lbl:disp(o),st:new Set(),rc:0,dc:0,tl:0,cs:new Set()};else if(o.name&&!$("f-mask").checked)g[k].lbl=o.name;return g[k]}
-    list.forEach(function(x){var hk=x.hash?("h:"+x.hash):("n:"+norm(x.name||x.nameMasked||""));if(x.name&&x.hash)al["n:"+norm(x.name)]=hk;var o=G(hk,x);o.st.add(x.store);o.rc++;if(x.category)o.cs.add(x.category)});
-    det.forEach(function(y){var rk=y.targetHash?("h:"+y.targetHash):(y.matchedKey||("m:"+norm(y.nameMasked||"")));var o=G(al[rk]||rk,y);if(y.store)o.st.add(y.store);if(y.matchedStore)o.st.add(y.matchedStore);o.dc++;o.tl+=(typeof y.amount==="number"?y.amount:0);if(y.category)o.cs.add(y.category)});
+    var g={},al={};
+    function G(k,o){
+      if(!g[k])g[k]={lbl:disp(o),st:new Set(),rc:0,dc:0,tl:0,cs:new Set()};
+      else if(o.name&&!$("f-mask").checked)g[k].lbl=o.name;
+      return g[k];
+    }
+    list.forEach(function(x){
+      var hk=x.hash?("h:"+x.hash):("n:"+norm(x.name||x.nameMasked||""));
+      if(x.name&&x.hash)al["n:"+norm(x.name)]=hk;
+      var o=G(hk,x);o.st.add(x.store);o.rc++;if(x.category)o.cs.add(x.category);
+    });
+    det.forEach(function(y){
+      var rk=y.targetHash?("h:"+y.targetHash):(y.matchedKey||("m:"+norm(y.nameMasked||"")));
+      var o=G(al[rk]||rk,y);if(y.store)o.st.add(y.store);if(y.matchedStore)o.st.add(y.matchedStore);
+      o.dc++;o.tl+=(typeof y.amount==="number"?y.amount:0);if(y.category)o.cs.add(y.category);
+    });
     return Object.keys(g).map(function(k){return g[k]}).filter(function(o){return o.st.size>=2}).sort(function(a,b){return (b.st.size-a.st.size)||(b.tl-a.tl)});
   }
+
   function render(){
     var F=filtered(),det=F.det,list=F.list,aud=F.aud,aTL=0,aC=0,tTL=0,aS=new Set(),aP=new Set();
-    det.forEach(function(y){var a=(typeof y.amount==="number"&&isFinite(y.amount))?y.amount:0;tTL+=a;if(y.activeOrder){aTL+=a;aC++}if(y.store){aS.add(y.store);aP.add(y.province||provOf(y.store))}});
+    det.forEach(function(y){
+      var a=(typeof y.amount==="number"&&isFinite(y.amount))?y.amount:0;
+      tTL+=a;if(y.activeOrder){aTL+=a;aC++}
+      if(y.store){aS.add(y.store);aP.add(y.province||provOf(y.store))}
+    });
     list.forEach(function(x){if(x.store&&x.store!=="Ortak Havuz"){aS.add(x.store);aP.add(provOf(x.store))}});
     var cx=cross(list,det);
-    $("k-atl").innerText=tl(aTL);$("k-acnt").innerText=aC+" aktif sipariş tespiti";$("k-ttl").innerText=tl(tTL);$("k-tcnt").innerText=det.length+" toplam eşleşen sipariş";
-    $("k-lcnt").innerText=list.length;$("k-mcnt").innerText=cx.length+" çapraz mağaza vakası (2+ şube)";$("k-scov").innerText=aS.size+" / "+ST_MAX;$("k-ccov").innerText=aP.size+" / "+CT_MAX+" il veri üretti";
+
+    $("k-atl").innerText=tl(aTL);$("k-acnt").innerText=aC+" aktif sipariş tespiti";
+    $("k-ttl").innerText=tl(tTL);$("k-tcnt").innerText=det.length+" toplam eşleşen sipariş";
+    $("k-lcnt").innerText=list.length;$("k-mcnt").innerText=cx.length+" çapraz mağaza vakası (2+ şube)";
+    $("k-scov").innerText=aS.size+" / "+ST_MAX;$("k-ccov").innerText=aP.size+" / "+CT_MAX+" il veri üretti";
+
+    $("cnt-yak").innerText=det.length;
+    $("cnt-cap").innerText=cx.length;
+    $("cnt-hav").innerText=list.length;
+    $("cnt-aud").innerText=aud.length;
+
     var pa={};det.forEach(function(y){var p=y.province||provOf(y.store);if(!pa[p])pa[p]={c:0,t:0};pa[p].c++;pa[p].t+=(typeof y.amount==="number"?y.amount:0)});
     var pE=Object.keys(pa).map(function(p){return {l:p,v:pa[p].t>0?pa[p].t:pa[p].c,c:pa[p].c,t:pa[p].t}}).sort(function(a,b){return b.v-a.v}).slice(0,8);
-    if(!pE.length&&list.length){var pl={};list.forEach(function(x){var p=provOf(x.store);pl[p]=(pl[p]||0)+1});pE=Object.keys(pl).map(function(p){return {l:p,v:pl[p],c:pl[p],t:0}}).sort(function(a,b){return b.v-a.v}).slice(0,8);$("cp-sub").innerText="Kara Liste Kaydı"}else{$("cp-sub").innerText="Tutar / Tespit"}
+    if(!pE.length&&list.length){
+      var pl={};list.forEach(function(x){var p=provOf(x.store);pl[p]=(pl[p]||0)+1});
+      pE=Object.keys(pl).map(function(p){return {l:p,v:pl[p],c:pl[p],t:0}}).sort(function(a,b){return b.v-a.v}).slice(0,8);
+      $("cp-sub").innerText="Kara Liste Kaydı";
+    }else{$("cp-sub").innerText="Tutar / Tespit"}
     bars("c-prov",pE,"",function(e){return e.t>0?(tl(e.t)+" ("+e.c+")"):(e.c+" adet")});
+
     var ca={};list.forEach(function(x){var c=x.category||"Belirtilmedi";ca[c]=(ca[c]||0)+1});
     bars("c-cat",Object.keys(ca).map(function(c){return {l:c,v:ca[c]}}).sort(function(a,b){return b.v-a.v}).slice(0,8),"blu",function(e){return e.v+" kayıt"});
     trend(det);
-    $("tb-yak").innerHTML=det.length?det.slice(0,300).map(function(y){return '<tr><td>'+esc(dt(y.detectedAt))+'</td><td>'+esc(y.store)+'</td><td><code>#'+esc(y.orderId)+'</code></td><td><strong>'+esc(y.nameMasked||"—")+'</strong></td><td><span class="p pb">'+esc(y.category||"Belirtilmedi")+'</span></td><td>'+(y.activeOrder?'<span class="p pr">AKTİF • '+esc(y.stage||"—")+'</span>':'<span class="p ps">'+esc(y.stage||"Geçmiş")+'</span>')+'</td><td class="num">'+esc(tl(y.amount))+'</td><td>'+esc(y.matchedStore||"—")+'</td></tr>'}).join(""):'<tr><td colspan="8" class="empty">Henüz sipariş eşleşmesi yok. v2.0 panel sipariş eşleştirdikçe tutarıyla buraya düşer.</td></tr>';
-    $("tb-cap").innerHTML=cx.length?cx.map(function(o){return '<tr><td><strong>'+esc(o.lbl)+'</strong></td><td><span class="p pa">🔁 '+o.st.size+' mağaza</span></td><td>'+esc(Array.from(o.st).join(", "))+'</td><td>'+o.rc+' kayıt / '+o.dc+' tespit</td><td class="num">'+esc(tl(o.tl))+'</td><td>'+esc(Array.from(o.cs).join(", ")||"—")+'</td></tr>'}).join(""):'<tr><td colspan="6" class="empty">Henüz 2+ mağazada eşleşen çapraz vaka yok.</td></tr>';
+
+    if(det.length){
+      $("tb-yak").innerHTML=det.slice(0,300).map(function(y){
+        return '<tr><td>'+esc(dt(y.detectedAt))+'</td><td>'+esc(y.store)+'</td><td><code>#'+esc(y.orderId)+'</code></td><td><strong>'+esc(y.nameMasked||"—")+'</strong></td><td><span class="p pb">'+esc(y.category||"Belirtilmedi")+'</span></td><td>'+(y.activeOrder?'<span class="p pr">AKTİF • '+esc(y.stage||"—")+'</span>':'<span class="p ps">'+esc(y.stage||"Geçmiş")+'</span>')+'</td><td class="num">'+esc(tl(y.amount))+'</td><td>'+esc(y.matchedStore||"—")+'</td></tr>';
+      }).join("");
+    }else{
+      var hint=list.length
+        ? '<div class="empty-box"><strong>Henüz sipariş eşleşmesi (yakalama) yok.</strong><br>Kara Liste Havuzu\'nda şu an <strong>'+list.length+' kayıt</strong> bulunuyor. Manuel veya test amaçlı eklenen isimler önce <strong>Kara Liste Havuzu</strong> ve <strong>Audit Log</strong> sekmesinde görünür; <strong>Yakalamalar</strong> sekmesine yalnızca DMarts sipariş tablosunda gerçek/görünür bir siparişle eşleştiğinde düşer.<br><span style="font-size:11.5px;color:#5a6270;">Test için: DMarts Order history tablosundaki bir satırda <strong>+ Frauda Ekle</strong> butonuna basın, ardından burayı yenileyin (v2.1 <code>fraud-panel.js</code> GitHub\'a yüklü olmalıdır).</span><br><button class="empty-cta" id="btn-go-havuz">Kara Liste Havuzu\'na Git →</button></div>'
+        : 'Henüz sipariş eşleşmesi yok. v2.1 panel aktif olduğunda tespit edilen siparişler tutarıyla buraya düşer.';
+      $("tb-yak").innerHTML='<tr><td colspan="8" class="empty">'+hint+'</td></tr>';
+      var goBtn=$("btn-go-havuz");if(goBtn)goBtn.onclick=function(){openTab("hav")};
+    }
+
+    $("tb-cap").innerHTML=cx.length?cx.map(function(o){
+      return '<tr><td><strong>'+esc(o.lbl)+'</strong></td><td><span class="p pa">🔁 '+o.st.size+' şube</span></td><td>'+esc(Array.from(o.st).join(", "))+'</td><td>'+o.rc+' kayıt / '+o.dc+' tespit</td><td class="num">'+esc(tl(o.tl))+'</td><td>'+esc(Array.from(o.cs).join(", ")||"—")+'</td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">Henüz 2+ mağazada eşleşen çapraz vaka yok.</td></tr>';
+
     var sm={};function S0(n){if(!sm[n])sm[n]={p:provOf(n),s:n,r:0,d:0,a:0,t:0};return sm[n]}
-    list.forEach(function(x){S0(x.store).r++});det.forEach(function(y){var o=S0(y.store||"Bilinmiyor"),a=(typeof y.amount==="number"?y.amount:0);o.d++;o.t+=a;if(y.activeOrder)o.a+=a});
+    list.forEach(function(x){S0(x.store).r++});
+    det.forEach(function(y){var o=S0(y.store||"Bilinmiyor"),a=(typeof y.amount==="number"?y.amount:0);o.d++;o.t+=a;if(y.activeOrder)o.a+=a});
     var sA=Object.keys(sm).map(function(k){return sm[k]}).sort(function(a,b){return (b.t-a.t)||(b.d-a.d)||(b.r-a.r)});
-    $("tb-mag").innerHTML=sA.length?sA.map(function(s){return '<tr><td>'+esc(s.p)+'</td><td><strong>'+esc(s.s)+'</strong></td><td class="num">'+s.r+'</td><td class="num">'+s.d+'</td><td class="num" style="color:#b91c1c">'+esc(tl(s.a))+'</td><td class="num">'+esc(tl(s.t))+'</td></tr>'}).join(""):'<tr><td colspan="6" class="empty">Veri yok.</td></tr>';
-    $("tb-hav").innerHTML=list.length?list.map(function(x){var kp=(x.hash&&!x.name)?'<span class="p pg">SHA-256 (Hash-Only)</span>':(x.hash?'<span class="p pb">Hash + İsim</span>':'<span class="p ps">Eski Kayıt</span>');return '<tr><td><strong>'+esc(disp(x))+'</strong></td><td>'+esc(x.store)+'</td><td>'+esc(x.category||"Belirtilmedi")+'</td><td>'+esc(x.note||"—")+'</td><td>'+esc(dt(x.createdAt))+'</td><td>'+kp+'</td></tr>'}).join(""):'<tr><td colspan="6" class="empty">Kara liste havuzunda kayıt yok.</td></tr>';
-    $("tb-aud").innerHTML=aud.length?aud.slice(0,300).map(function(a){var c=(a.action==="SIL"||a.action==="TEMIZLE")?"pr":(a.action==="EKLE"?"pg":"pb");return '<tr><td>'+esc(dt(a.timestamp))+'</td><td><span class="p '+c+'">'+esc(a.action)+'</span></td><td>'+esc(a.store)+'</td><td>'+esc(a.actor||"—")+'</td><td>'+esc(a.targetMasked||"—")+'</td><td>'+esc([a.category,a.note].filter(Boolean).join(" • ")||"—")+'</td></tr>'}).join(""):'<tr><td colspan="6" class="empty">Henüz Audit Log kaydı oluşmadı.</td></tr>';
+    $("tb-mag").innerHTML=sA.length?sA.map(function(s){
+      return '<tr><td>'+esc(s.p)+'</td><td><strong>'+esc(s.s)+'</strong></td><td class="num">'+s.r+'</td><td class="num">'+s.d+'</td><td class="num" style="color:#c40026">'+esc(tl(s.a))+'</td><td class="num">'+esc(tl(s.t))+'</td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">Veri yok.</td></tr>';
+
+    $("tb-hav").innerHTML=list.length?list.map(function(x){
+      var kp=(x.hash&&!x.name)?'<span class="p pg">SHA-256</span>':(x.hash?'<span class="p pb">Hash + İsim</span>':'<span class="p ps">Eski Kayıt</span>');
+      return '<tr><td><strong>'+esc(disp(x))+'</strong></td><td>'+esc(x.store)+'</td><td>'+esc(x.category||"Belirtilmedi")+'</td><td>'+esc(x.note||"—")+'</td><td>'+esc(dt(x.createdAt))+'</td><td>'+kp+'</td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">Kara liste havuzunda kayıt yok.</td></tr>';
+
+    $("tb-aud").innerHTML=aud.length?aud.slice(0,300).map(function(a){
+      var c=(a.action==="SIL"||a.action==="TEMIZLE")?"pr":(a.action==="EKLE"?"pg":"pb");
+      return '<tr><td>'+esc(dt(a.timestamp))+'</td><td><span class="p '+c+'">'+esc(a.action)+'</span></td><td>'+esc(a.store)+'</td><td>'+esc(a.actor||"—")+'</td><td>'+esc(a.targetMasked||"—")+'</td><td>'+esc([a.category,a.note].filter(Boolean).join(" • ")||"—")+'</td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">Henüz Audit Log kaydı oluşmadı (v2.1 <code>fraud-panel.js</code> kullanıldığında ekleme/silme işlemleri burada listelenir).</td></tr>';
   }
+
   function csv(){
     var F=filtered(),rows=[["Tarih","Il","Magaza","Siparis ID","Musteri (Maskeli)","Kategori","Durum","Aktif Mi","Tutar (TL)","Ilk Ekleyen Sube"]];
-    F.det.forEach(function(y){rows.push([dt(y.detectedAt),y.province||provOf(y.store),y.store||"","#"+(y.orderId||""),y.nameMasked||"",y.category||"Belirtilmedi",y.stage||"",y.activeOrder?"EVET":"HAYIR",(typeof y.amount==="number"?y.amount.toFixed(2).replace(".",","):"0,00"),y.matchedStore||""])});
-    if(rows.length===1){rows=[["Musteri","Il","Magaza","Kategori","Not","Tarih","KVKK Hash"]];F.list.forEach(function(x){rows.push([disp(x),provOf(x.store),x.store,x.category||"",x.note||"",dt(x.createdAt),x.hash?"VAR":"YOK"])})}
+    F.det.forEach(function(y){
+      rows.push([dt(y.detectedAt),y.province||provOf(y.store),y.store||"","#"+(y.orderId||""),y.nameMasked||"",y.category||"Belirtilmedi",y.stage||"",y.activeOrder?"EVET":"HAYIR",(typeof y.amount==="number"?y.amount.toFixed(2).replace(".",","):"0,00"),y.matchedStore||""]);
+    });
+    if(rows.length===1){
+      rows=[["Musteri","Il","Magaza","Kategori","Not","Tarih","KVKK Hash"]];
+      F.list.forEach(function(x){rows.push([disp(x),provOf(x.store),x.store,x.category||"",x.note||"",dt(x.createdAt),x.hash?"VAR":"YOK"])});
+    }
     var out="\uFEFF"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n");
-    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/csv;charset=utf-8;"}));a.download="DMarts_Fraud_Rapor_"+dKey(0)+".csv";a.click();
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/csv;charset=utf-8;"}));
+    a.download="YS_Market_Fraud_Rapor_"+dKey(0)+".csv";a.click();
   }
+
+  function setChip(id,label,ok){
+    var el=$(id);el.innerText=label+" "+(ok?"✓":"!");
+    el.className="hchip "+(ok?"ok":"bad");
+  }
+
+  function fetchNode(path,t){
+    return fetch(FB+path+".json?t="+t).then(function(r){
+      if(!r.ok)return {ok:false,status:r.status,data:null,path:path};
+      return r.json().then(function(d){return {ok:true,status:r.status,data:d,path:path}});
+    }).catch(function(){return {ok:false,status:0,data:null,path:path}});
+  }
+
   function load(){
-    $("stxt").innerText="Firebase verileri çekiliyor...";var t=Date.now();
-    Promise.all(["/ys_fraud_listesi","/ys_yakalamalar","/ys_audit_log","/ys_magaza_listesi","/ys_ayarlar"].map(function(p){return fetch(FB+p+".json?t="+t).then(function(r){return r.json()}).catch(function(){return null})})).then(function(r){
-      $("ldot").classList.remove("err");S.list=normList(r[0]);S.det=flatDet(r[1]);S.aud=flatAud(r[2]);S.stores=Array.isArray(r[3])?r[3]:[];S.hashOnly=Boolean(r[4]&&r[4].kvkkHashOnly);
-      $("kvkk-lbl").innerText=S.hashOnly?"KVKK Hash-Only Modu: AÇIK 🔒":"KVKK Hash-Only Modu: KAPALI (Geçiş Aşaması)";
-      $("stxt").innerText="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")+" • "+S.list.length+" liste kaydı, "+S.det.length+" tespit yüklendi";
+    $("stxt").innerText="Firebase verileri çekiliyor...";
+    var t=Date.now();
+    Promise.all([
+      fetchNode("/ys_fraud_listesi",t),
+      fetchNode("/ys_yakalamalar",t),
+      fetchNode("/ys_audit_log",t),
+      fetchNode("/ys_magaza_listesi",t),
+      fetchNode("/ys_ayarlar",t)
+    ]).then(function(res){
+      var errs=res.filter(function(x){return !x.ok});
+      setChip("hc-list","Liste",res[0].ok);
+      setChip("hc-det","Yakalamalar",res[1].ok);
+      setChip("hc-aud","Audit Log",res[2].ok);
+
+      var eb=$("err-banner");
+      if(errs.length){
+        $("ldot").classList.add("err");
+        eb.style.display="block";
+        eb.innerText="⚠️ Bazı Firebase düğümleri okunamadı: "+errs.map(function(e){return e.path+" ("+(e.status?"HTTP "+e.status:"ağ hatası")+")"}).join(", ")+". Firebase Realtime Database kurallarını kontrol edin.";
+      }else{
+        $("ldot").classList.remove("err");
+        eb.style.display="none";
+      }
+
+      S.list=res[0].ok?normList(res[0].data):[];
+      S.det=res[1].ok?flatDet(res[1].data):[];
+      S.aud=res[2].ok?flatAud(res[2].data):[];
+      S.stores=(res[3].ok&&Array.isArray(res[3].data))?res[3].data:[];
+      S.hashOnly=Boolean(res[4].ok&&res[4].data&&res[4].data.kvkkHashOnly);
+
+      $("kvkk-lbl").innerText=S.hashOnly?"KVKK Hash-Only: AÇIK":"KVKK Hash-Only: KAPALI";
+      $("stxt").innerText="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")+" • "+S.list.length+" liste kaydı, "+S.det.length+" sipariş eşleşmesi";
       popFilters();render();
-    }).catch(function(){$("ldot").classList.add("err");$("stxt").innerText="Veriler çekilemedi — bağlantıyı kontrol edin."});
+    });
   }
-  document.querySelectorAll(".tbtn").forEach(function(b){b.onclick=function(){document.querySelectorAll(".tbtn,.tpan").forEach(function(e){e.classList.remove("active")});b.classList.add("active");$("t-"+b.getAttribute("data-t")).classList.add("active")}});
+
+  document.querySelectorAll(".tbtn").forEach(function(b){
+    b.onclick=function(){openTab(this.getAttribute("data-t"))};
+  });
   ["f-date","f-prov","f-store","f-cat","f-mask"].forEach(function(id){$(id).onchange=render});
-  $("f-q").oninput=render;$("btn-ref").onclick=load;$("btn-csv").onclick=csv;$("btn-prt").onclick=function(){window.print()};
+  $("f-q").oninput=render;
+  $("f-auto").onchange=function(){
+    if(autoTimer){clearInterval(autoTimer);autoTimer=null}
+    if(this.checked)autoTimer=setInterval(load,60000);
+  };
+  $("btn-ref").onclick=load;
+  $("btn-csv").onclick=csv;
+  $("btn-prt").onclick=function(){window.print()};
   load();
 })();
 </script>
