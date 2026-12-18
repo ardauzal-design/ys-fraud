@@ -110,6 +110,60 @@ header{
 }
 .pill-toggle input{accent-color:var(--ys);cursor:pointer}
 
+.pulse-card{
+  background:linear-gradient(135deg,#ecfdf5 0%,#ffffff 58%,#fff5f7 100%);
+  border:1px solid #a7f3d0;border-radius:16px;padding:14px 18px;
+  margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:14px;box-shadow:0 2px 10px rgba(5,150,105,.06);
+}
+.pulse-card.warn{background:linear-gradient(135deg,#fffbeb 0%,#ffffff 100%);border-color:#fde68a}
+.pulse-main{display:flex;align-items:center;gap:12px;min-width:220px}
+.pulse-ico{
+  width:42px;height:42px;border-radius:12px;background:#d1fae5;color:#059669;
+  display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;
+  position:relative;
+}
+.pulse-card.warn .pulse-ico{background:#fef3c7;color:#d97706}
+.pulse-live-ring{
+  position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;
+  background:#10b981;border:2px solid #fff;box-shadow:0 0 0 3px rgba(16,185,129,.25);
+}
+.pulse-card.warn .pulse-live-ring{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.pulse-title{font-size:11px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.35px}
+.pulse-card.warn .pulse-title{color:#b45309}
+.pulse-num{font-size:21px;font-weight:900;color:var(--ink);letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin-top:1px}
+.pulse-sub{font-size:11.5px;color:var(--sub);font-weight:600;margin-top:1px}
+.pulse-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pstat{
+  background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:7px 12px;min-width:92px;text-align:center;
+}
+.pstat b{display:block;font-size:15px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.pstat span{font-size:10px;font-weight:700;color:var(--sub)}
+.pstat.grn b{color:#059669}
+.pstat.amb b{color:#d97706}
+.pulse-cta{
+  background:#059669;color:#fff;border:none;padding:9px 15px;border-radius:999px;
+  font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(5,150,105,.22);transition:.15s;
+}
+.pulse-cta:hover{background:#047857}
+.nab-bar{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#f9fafb;
+}
+.nab-seg{display:flex;flex-wrap:wrap;gap:5px;background:#eceef2;padding:3px;border-radius:11px}
+.nbtn{
+  border:none;background:transparent;color:var(--sub);padding:6px 12px;
+  border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;transition:.15s;
+}
+.nbtn.active{background:#fff;color:#059669;box-shadow:0 1px 4px rgba(31,36,43,.08)}
+.nab-csv-btn{
+  background:#fff;color:var(--ink);border:1px solid var(--line-2);
+  padding:6px 12px;border-radius:9px;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.nab-csv-btn:hover{background:#f3f4f6}
+.tcnt.live{background:#d1fae5;color:#047857}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
 @media(max-width:960px){.kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.kpis{grid-template-columns:1fr}}
@@ -232,7 +286,7 @@ footer{
       <div class="hdr-divider"></div>
       <div class="hdr-titles">
         <h1>Fraud Takip Sistemi</h1>
-        <p>Salt Okunur Yönetim Ekranı • 25 İl / 101 Aktif Mağaza • v2.1</p>
+        <p>Salt Okunur Yönetim Ekranı • 25 İl / 101 Aktif Mağaza • v2.2</p>
       </div>
     </div>
     <div class="actions">
@@ -253,6 +307,7 @@ footer{
       <span class="hchip" id="hc-list">Liste …</span>
       <span class="hchip" id="hc-det">Yakalamalar …</span>
       <span class="hchip" id="hc-aud">Audit Log …</span>
+      <span class="hchip" id="hc-nab">Nabız …</span>
       <span class="hchip kvkk" id="kvkk-lbl">KVKK: kontrol…</span>
     </div>
   </div>
@@ -274,10 +329,28 @@ footer{
       <input type="checkbox" id="f-mask" checked>
       <span>KVKK Maskele</span>
     </label>
-    <label class="pill-toggle" title="Raporu 60 saniyede bir otomatik yeniler">
+    <label class="pill-toggle" title="Raporu ve canlı şube nabzını 30 saniyede bir yeniler">
       <input type="checkbox" id="f-auto">
-      <span>Oto Yenile</span>
+      <span>Oto Yenile (30 sn)</span>
     </label>
+  </div>
+
+  <div class="pulse-card" id="pulse-card">
+    <div class="pulse-main">
+      <div class="pulse-ico">📡<span class="pulse-live-ring"></span></div>
+      <div>
+        <div class="pulse-title" id="p-title">Canlı Şube Nabzı (Son 3 Dk)</div>
+        <div class="pulse-num" id="p-headline">Yükleniyor...</div>
+        <div class="pulse-sub" id="p-sub">Açık DMarts paneli oturumları anlık takip ediliyor</div>
+      </div>
+    </div>
+    <div class="pulse-stats">
+      <div class="pstat grn"><b id="p-scan">0</b><span>Taramada</span></div>
+      <div class="pstat amb"><b id="p-idle">0</b><span>Beklemede</span></div>
+      <div class="pstat"><b id="p-off24">0</b><span>Bugün Kapalı</span></div>
+      <div class="pstat"><b id="p-never">0</b><span>Bağlanmayan</span></div>
+    </div>
+    <button class="pulse-cta" id="btn-go-nab">Canlı Şubeleri Gör →</button>
   </div>
 
   <div class="kpis">
@@ -311,6 +384,7 @@ footer{
 
   <div class="tabs">
     <button class="tbtn active" data-t="yak">🚨 Yakalamalar <span class="tcnt" id="cnt-yak">0</span></button>
+    <button class="tbtn" data-t="nab">🟢 Canlı Şubeler <span class="tcnt live" id="cnt-nab">0</span></button>
     <button class="tbtn" data-t="cap">🔁 Çoklu Şube <span class="tcnt" id="cnt-cap">0</span></button>
     <button class="tbtn" data-t="mag">🏢 İl &amp; Mağaza Özeti</button>
     <button class="tbtn" data-t="hav">📋 Kara Liste Havuzu <span class="tcnt" id="cnt-hav">0</span></button>
@@ -318,21 +392,41 @@ footer{
   </div>
 
   <div class="tpan active" id="t-yak"><div class="twrap"><table><thead><tr><th>Tarih</th><th>Tespit Eden Mağaza</th><th>Sipariş ID</th><th>Müşteri</th><th>Kategori</th><th>Durum</th><th class="num">Tutar</th><th>İlk Ekleyen Şube</th></tr></thead><tbody id="tb-yak"></tbody></table></div></div>
+  <div class="tpan" id="t-nab">
+    <div class="twrap">
+      <div class="nab-bar">
+        <div class="nab-seg">
+          <button class="nbtn active" data-nf="online" id="nf-online">🟢 Çevrimiçi (0)</button>
+          <button class="nbtn" data-nf="off24" id="nf-off24">🟠 Bugün Kapalı (0)</button>
+          <button class="nbtn" data-nf="never" id="nf-never">⚪ Bağlanmayanlar (0)</button>
+          <button class="nbtn" data-nf="all" id="nf-all">Tüm 101+ Şube</button>
+        </div>
+        <button class="nab-csv-btn" id="btn-nab-csv">📥 Nabız CSV İndir</button>
+      </div>
+      <table>
+        <thead id="th-nab"></thead>
+        <tbody id="tb-nab"></tbody>
+      </table>
+    </div>
+  </div>
   <div class="tpan" id="t-cap"><div class="twrap"><table><thead><tr><th>Müşteri</th><th>Mağaza Sayısı</th><th>Mağazalar</th><th>Kayıt / Tespit</th><th class="num">Toplam Tutar</th><th>Kategori</th></tr></thead><tbody id="tb-cap"></tbody></table></div></div>
   <div class="tpan" id="t-mag"><div class="twrap"><table><thead><tr><th>İl</th><th>Mağaza</th><th class="num">Eklenen Kayıt</th><th class="num">Tespit Sipariş</th><th class="num">Aktif Risk (₺)</th><th class="num">Toplam Hacim (₺)</th></tr></thead><tbody id="tb-mag"></tbody></table></div></div>
   <div class="tpan" id="t-hav"><div class="twrap"><table><thead><tr><th>Müşteri</th><th>Ekleyen Mağaza</th><th>Kategori</th><th>Not</th><th>Tarih</th><th>KVKK</th></tr></thead><tbody id="tb-hav"></tbody></table></div></div>
   <div class="tpan" id="t-aud"><div class="twrap"><table><thead><tr><th>Zaman</th><th>İşlem</th><th>Mağaza</th><th>Operatör</th><th>Hedef (Maskeli)</th><th>Kategori / Detay</th></tr></thead><tbody id="tb-aud"></tbody></table></div></div>
 
   <footer>
-    Yemeksepeti Market • DMarts Fraud Takip Sistemi v2.1 • Veriler Firebase (europe-west1) üzerinden salt okunur çekilir; hiçbir veri değiştirilmez.<br>
-    Not: "Aktif Risk" yalnızca <em>Successful / Cancelled</em> dışındaki açık siparişleri kapsar. Manuel veya test amaçlı eklenen kayıtlar önce <strong>Kara Liste Havuzu</strong> sekmesinde yer alır; sipariş tablosunda eşleşme oluştuğunda <strong>Yakalamalar</strong> sekmesine düşer.
+    Yemeksepeti Market • DMarts Fraud Takip Sistemi v2.2 • Veriler Firebase (europe-west1) üzerinden salt okunur çekilir; hiçbir veri değiştirilmez.<br>
+    Not: "Aktif Risk" yalnızca <em>Successful / Cancelled</em> dışındaki açık siparişleri kapsar. Manuel veya test amaçlı eklenen kayıtlar önce <strong>Kara Liste Havuzu</strong> sekmesinde yer alır; sipariş tablosunda eşleşme oluştuğunda <strong>Yakalamalar</strong> sekmesine düşer. <strong>Canlı Şube Nabzı</strong>, son 3 dakika içinde sinyal gönderen açık DMarts Portal (<code>fraud-panel.js</code> v2.2) oturumlarını sayar; bu rapor sayfasını açanlar sayılmaz ve hiçbir veri yazılmaz.
   </footer>
 </div>
 
 <script>
 (function(){
   var FB="https://balcova-pano-default-rtdb.europe-west1.firebasedatabase.app",ST_MAX=101,CT_MAX=25;
-  var S={list:[],det:[],aud:[],stores:[],hashOnly:false};
+  var DEFAULT_STORES=["Çukurova (Adana)", "Seyhan (Adana)", "Alacaatli (Ankara)", "Bahçelievler (Ankara)", "Batıkent (Ankara)", "Bilkent (Ankara)", "Cebeci (Ankara)", "Çukurambar (Ankara)", "Dikmen (Ankara)", "Eryaman (Ankara)", "Esat (Ankara)", "Etimesgut (Ankara)", "Keçiören (Ankara)", "Şeref (Ankara)", "Turan Güneş (Ankara)", "Alanya (Antalya)", "Konyaaltı (Antalya)", "Lara (Antalya)", "Muratpaşa (Antalya)", "Kuşadası (Aydın)", "Bandırma (Balıkesir)", "Bolu Merkez (Bolu)", "Akpınar (Bursa)", "Çekirge (Bursa)", "Görükle (Bursa)", "Yıldırım (Bursa)", "İsmetpaşa (Çanakkale)", "Pamukkale (Denizli)", "Dicle (Diyarbakır)", "Körpeşler (Düzce)", "Şükrüpaşa (Edirne)", "Tepebaşı (Eskişehir)", "Gülistan (Isparta)", "Anadolu Hisarı (İstanbul)", "Anka (İstanbul)", "Avcılar (İstanbul)", "Ayazağa (İstanbul)", "Bağcılar Sancak (İstanbul)", "Bahçeşehir 2. Kısım (İstanbul)", "Başakşehir (İstanbul)", "Bayrampaşa (İstanbul)", "Bostancı (İstanbul)", "Çekmeköy (İstanbul)", "Etiler (İstanbul)", "Eyüp Çırçır (İstanbul)", "Fatih (İstanbul)", "Ferahevler (İstanbul)", "Fulya (İstanbul)", "Göktürk (İstanbul)", "Göztepe (İstanbul)", "İçerenköy (İstanbul)", "Karlıktepe (İstanbul)", "Kartal Cumhuriyet (İstanbul)", "Kavaklı (İstanbul)", "Kısıklı (İstanbul)", "Kozyatağı (İstanbul)", "Kulaksız (İstanbul)", "Lalezar (İstanbul)", "Maden (İstanbul)", "Maltepe (İstanbul)", "Mimaroba (İstanbul)", "Namık Kemal (İstanbul)", "Odak (İstanbul)", "Ortaköy (İstanbul)", "Osmangazi (İstanbul)", "Örnek (İstanbul)", "Ötüken (İstanbul)", "Pendik (İstanbul)", "Sabiha Gökçen (İstanbul)", "Şehit Turan (İstanbul)", "Şemsettin Günaltay (İstanbul)", "Taşköprü (İstanbul)", "Tatlısu (İstanbul)", "Tuna (İstanbul)", "Tuzla (İstanbul)", "Üsküdar (İstanbul)", "Yenikent (İstanbul)", "Yeni Çamlıca (İstanbul)", "Zeytinburnu (İstanbul)", "Zümrütevler (İstanbul)", "Alsancak (İzmir)", "Balçova (İzmir)", "Bornova (İzmir)", "Buca (İzmir)", "Çiğli (İzmir)", "Ege Üniversitesi (İzmir)", "Gaziemir (İzmir)", "İmbatlı (İzmir)", "Melikgazi (Kayseri)", "Gebze (Kocaeli)", "Beyhekim (Konya)", "Selçuklu (Konya)", "Yenişehir (Mersin)", "Gümbet (Muğla)", "Menteşe (Muğla)", "Serdivan (Sakarya)", "Atakum (Samsun)", "Çerkezköy (Tekirdağ)", "Çorlu (Tekirdağ)", "Süleymanpaşa (Tekirdağ)", "Yalova Merkez (Yalova)"];
+  var NABIZ_ONLINE_MS=180000,NABIZ_DAY_MS=86400000;
+  var S={list:[],det:[],aud:[],stores:[],pulse:[],pulseOk:true,serverNow:Date.now(),hashOnly:false};
+  var nabFilter="online";
   var autoTimer=null;
   var $=function(id){return document.getElementById(id)};
   var esc=function(s){return s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")};
@@ -380,11 +474,167 @@ footer{
     el.innerHTML='<option value="">'+esc(lbl)+'</option>'+arr.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join("");
     if(prev&&arr.indexOf(prev)!==-1)el.value=prev;
   }
+  function relTime(ts,nowMs){
+    if(!ts)return "—";
+    var sec=Math.max(0,Math.floor((nowMs-ts)/1000));
+    if(sec<15)return "Az önce";
+    if(sec<60)return sec+" sn önce";
+    var min=Math.floor(sec/60);
+    if(min<60)return min+" dk önce";
+    var hr=Math.floor(min/60);
+    return hr+" sa önce";
+  }
+  function getNabTs(e){
+    if(!e||typeof e!=="object")return 0;
+    if(typeof e.lastSeen==="number"&&isFinite(e.lastSeen))return e.lastSeen;
+    if(e.lastSeenIso){var p=Date.parse(e.lastSeenIso);if(isFinite(p))return p}
+    return 0;
+  }
+  function modeLabel(m,scanning){
+    if(m==="order_history")return {t:"Order History",c:"pg"};
+    if(m==="cancellations")return {t:"Cancellations",c:"pg"};
+    if(m==="issues")return {t:"Order Issues",c:"pg"};
+    if(m==="legacy")return {t:"Eski Panel",c:"pg"};
+    return scanning?{t:"Taramada",c:"pg"}:{t:"Beklemede",c:"pa"};
+  }
+  function dispActor(e){
+    var m=$("f-mask").checked;
+    if(!e.hasCustomActor)return "Mağaza Ekranı";
+    if(m)return mask(e.actor||"");
+    return e.actor||"Mağaza Ekranı";
+  }
+  function flatPulse(raw){
+    if(!raw||typeof raw!=="object")return [];
+    return Object.keys(raw).map(function(k){
+      var v=raw[k];if(!v||typeof v!=="object")return null;
+      var o=Object.assign({},v);o.sessionId=o.sessionId||k;o._ts=getNabTs(o);return o;
+    }).filter(function(x){return x&&x._ts>0}).sort(function(a,b){return b._ts-a._ts});
+  }
+  function allStoreUniverse(){
+    var seen=new Set(),out=[];
+    DEFAULT_STORES.concat(S.stores||[]).forEach(function(s){
+      if(!s)return;var ns=norm(s);if(!seen.has(ns)){seen.add(ns);out.push(s)}
+    });
+    S.pulse.forEach(function(p){
+      if(p.store){var ns=norm(p.store);if(!seen.has(ns)){seen.add(ns);out.push(p.store)}}
+    });
+    return out.sort(function(a,b){return a.localeCompare(b,"tr")});
+  }
+  function buildPulseBuckets(){
+    var pf=$("f-prov").value,sf=$("f-store").value,q=norm($("f-q").value),now=S.serverNow||Date.now();
+    var online=[],recentMap={},onlineStoreSet=new Set(),onlineProvSet=new Set(),scanCnt=0,idleCnt=0;
+    S.pulse.forEach(function(e){
+      var prov=e.province||provOf(e.store);
+      if((pf&&prov!==pf)||(sf&&e.store!==sf))return;
+      if(q&&norm([e.store,prov,dispActor(e),e.pageMode,e.version].join(" ")).indexOf(q)===-1)return;
+      var diff=Math.max(0,now-e._ts);
+      if(diff<=NABIZ_ONLINE_MS){
+        online.push(e);
+        onlineStoreSet.add(norm(e.store));
+        onlineProvSet.add(prov);
+        if(e.scanning)scanCnt++;else idleCnt++;
+      }else if(diff<=NABIZ_DAY_MS){
+        var sk=norm(e.store);
+        if(!recentMap[sk]||e._ts>recentMap[sk]._ts)recentMap[sk]=e;
+      }
+    });
+    var off24=[],never=[],allRows=[];
+    allStoreUniverse().forEach(function(st){
+      var prov=provOf(st),ns=norm(st);
+      if((pf&&prov!==pf)||(sf&&st!==sf))return;
+      if(q&&norm([st,prov].join(" ")).indexOf(q)===-1)return;
+      var onMatch=online.filter(function(e){return norm(e.store)===ns});
+      if(onMatch.length){
+        allRows.push({status:"online",store:st,prov:prov,screens:onMatch.length,scanning:onMatch.some(function(x){return x.scanning}),lastTs:Math.max.apply(null,onMatch.map(function(x){return x._ts})),ver:onMatch[0].version||"—"});
+      }else if(recentMap[ns]){
+        var rec=recentMap[ns];
+        off24.push(rec);
+        allRows.push({status:"off24",store:st,prov:prov,screens:0,scanning:false,lastTs:rec._ts,ver:rec.version||"—"});
+      }else{
+        never.push({store:st,prov:prov});
+        allRows.push({status:"never",store:st,prov:prov,screens:0,scanning:false,lastTs:0,ver:"—"});
+      }
+    });
+    off24.sort(function(a,b){return b._ts-a._ts});
+    allRows.sort(function(a,b){
+      var rank={online:0,off24:1,never:2};
+      return (rank[a.status]-rank[b.status])||(b.lastTs-a.lastTs)||a.store.localeCompare(b.store,"tr");
+    });
+    return {
+      online:online,onlineStores:onlineStoreSet.size,onlineProvs:onlineProvSet.size,
+      scanCnt:scanCnt,idleCnt:idleCnt,off24:off24,never:never,allRows:allRows
+    };
+  }
+  function renderNabiz(){
+    var B=buildPulseBuckets(),pc=$("pulse-card"),now=S.serverNow||Date.now();
+    if(!S.pulseOk){
+      pc.classList.add("warn");
+      $("p-title").innerText="Canlı Şube Nabzı (Erişim Uyarısı)";
+      $("p-headline").innerText="Okunamadı";
+      $("p-sub").innerText="Firebase kurallarında /ys_canli_nabiz okuma iznini kontrol edin";
+    }else{
+      pc.classList.remove("warn");
+      $("p-title").innerText="Canlı Şube Nabzı (Son 3 Dk)";
+      $("p-headline").innerText=B.online.length+" kişi (ekran) • "+B.onlineStores+" / "+ST_MAX+" şube";
+      $("p-sub").innerText=B.online.length?(B.onlineProvs+" ilde anlık panel açık"):("Şu an açık v2.2 panel sinyali yok");
+    }
+    $("p-scan").innerText=B.scanCnt;$("p-idle").innerText=B.idleCnt;
+    $("p-off24").innerText=B.off24.length;$("p-never").innerText=B.never.length;
+    $("cnt-nab").innerText=B.online.length;
+    $("nf-online").innerText="🟢 Çevrimiçi ("+B.online.length+")";
+    $("nf-off24").innerText="🟠 Bugün Kapalı ("+B.off24.length+")";
+    $("nf-never").innerText="⚪ Bağlanmayanlar ("+B.never.length+")";
+
+    var th=$("th-nab"),tb=$("tb-nab");
+    if(!S.pulseOk){
+      th.innerHTML="";
+      tb.innerHTML='<tr><td class="empty"><div class="empty-box"><strong>/ys_canli_nabiz düğümü okunamadı.</strong><br>Firebase Realtime Database &rarr; Rules bölümünde <code>ys_canli_nabiz</code> için okuma/yazma izni verildiğinden emin olun.</div></td></tr>';
+      return;
+    }
+    if(nabFilter==="online"){
+      th.innerHTML="<tr><th>İl</th><th>Mağaza</th><th>Ekran / Operatör</th><th>Açık Ekran</th><th>Durum</th><th>Son Sinyal</th><th>Sürüm</th></tr>";
+      tb.innerHTML=B.online.length?B.online.map(function(e){
+        var ml=modeLabel(e.pageMode,e.scanning);
+        return '<tr><td>'+esc(e.province||provOf(e.store))+'</td><td><strong>'+esc(e.store)+'</strong></td><td>'+esc(dispActor(e))+'</td><td>'+esc(ml.t)+'</td><td><span class="p '+(e.scanning?"pg":"pa")+'">'+(e.scanning?"● Taramada":"● Beklemede")+'</span></td><td>'+esc(relTime(e._ts,now))+'</td><td><code>v'+esc(e.version||"—")+'</code></td></tr>';
+      }).join(""):'<tr><td colspan="7" class="empty"><div class="empty-box"><strong>Şu an çevrimiçi panel yok.</strong><br>Mağazalarda <strong>v2.2 <code>fraud-panel.js</code></strong> yüklendikten sonra açık her DMarts Portal sekmesi burada anlık kişi ve şube sayısıyla görünür.</div></td></tr>';
+    }else if(nabFilter==="off24"){
+      th.innerHTML="<tr><th>İl</th><th>Mağaza</th><th>Son Açık Ekran</th><th>Son Sinyal</th><th>Sürüm</th><th>Durum</th></tr>";
+      tb.innerHTML=B.off24.length?B.off24.map(function(e){
+        var ml=modeLabel(e.pageMode,false);
+        return '<tr><td>'+esc(e.province||provOf(e.store))+'</td><td><strong>'+esc(e.store)+'</strong></td><td>'+esc(ml.t)+'</td><td>'+esc(relTime(e._ts,now))+'</td><td><code>v'+esc(e.version||"—")+'</code></td><td><span class="p pa">Bugün Kapandı</span></td></tr>';
+      }).join(""):'<tr><td colspan="6" class="empty">Son 24 saatte bağlanıp kapanan şube yok.</td></tr>';
+    }else if(nabFilter==="never"){
+      th.innerHTML="<tr><th>İl</th><th>Mağaza</th><th>Durum</th></tr>";
+      tb.innerHTML=B.never.length?B.never.map(function(s){
+        return '<tr><td>'+esc(s.prov)+'</td><td><strong>'+esc(s.store)+'</strong></td><td><span class="p ps">Son 24 saatte sinyal yok</span></td></tr>';
+      }).join(""):'<tr><td colspan="3" class="empty">Tüm şubeler son 24 saatte sinyal gönderdi!</td></tr>';
+    }else{
+      th.innerHTML="<tr><th>İl</th><th>Mağaza</th><th>Durum</th><th class="num">Açık Ekran</th><th>Son Sinyal</th><th>Sürüm</th></tr>";
+      tb.innerHTML=B.allRows.length?B.allRows.map(function(r){
+        var badge=r.status==="online"?'<span class="p pg">● Çevrimiçi'+(r.scanning?" (Taramada)":" (Beklemede)")+'</span>':(r.status==="off24"?'<span class="p pa">Bugün Kapandı</span>':'<span class="p ps">Sinyal Yok</span>');
+        return '<tr><td>'+esc(r.prov)+'</td><td><strong>'+esc(r.store)+'</strong></td><td>'+badge+'</td><td class="num">'+r.screens+'</td><td>'+esc(r.lastTs?relTime(r.lastTs,now):"—")+'</td><td>'+(r.ver!=="—"?'<code>v'+esc(r.ver)+'</code>':"—")+'</td></tr>';
+      }).join(""):'<tr><td colspan="6" class="empty">Filtreye uyan şube yok.</td></tr>';
+    }
+  }
+  function nabCsv(){
+    var B=buildPulseBuckets(),now=S.serverNow||Date.now();
+    var rows=[["Il","Magaza","Durum","Acik Ekran Sayisi","Son Sinyal","Surum"]];
+    B.allRows.forEach(function(r){
+      var dLbl=r.status==="online"?(r.scanning?"Cevrimici (Taramada)":"Cevrimici (Beklemede)"):(r.status==="off24"?"Bugun Kapandi":"Sinyal Yok");
+      rows.push([r.prov,r.store,dLbl,String(r.screens),r.lastTs?relTime(r.lastTs,now):"-",r.ver]);
+    });
+    var out="﻿"+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("
+");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:"text/csv;charset=utf-8;"}));
+    a.download="YS_Market_Sube_Nabzi_"+dKey(0)+".csv";a.click();
+  }
+
   function popFilters(){
     var ps=new Set(),ss=new Set(),cs=new Set();
     S.list.forEach(function(x){ss.add(x.store);ps.add(provOf(x.store));if(x.category)cs.add(x.category)});
     S.det.forEach(function(y){if(y.store){ss.add(y.store);ps.add(y.province||provOf(y.store))}if(y.category)cs.add(y.category)});
-    S.stores.forEach(function(s){ss.add(s);ps.add(provOf(s))});
+    DEFAULT_STORES.concat(S.stores).forEach(function(s){ss.add(s);ps.add(provOf(s))});
+    S.pulse.forEach(function(p){if(p.store){ss.add(p.store);ps.add(p.province||provOf(p.store))}});
     fillSel("f-prov",ps,"Tüm İller ("+ps.size+")");
     fillSel("f-store",ss,"Tüm Mağazalar ("+ss.size+")");
     fillSel("f-cat",cs,"Tüm Kategoriler");
@@ -470,6 +720,7 @@ footer{
     $("cnt-cap").innerText=cx.length;
     $("cnt-hav").innerText=list.length;
     $("cnt-aud").innerText=aud.length;
+    renderNabiz();
 
     var pa={};det.forEach(function(y){var p=y.province||provOf(y.store);if(!pa[p])pa[p]={c:0,t:0};pa[p].c++;pa[p].t+=(typeof y.amount==="number"?y.amount:0)});
     var pE=Object.keys(pa).map(function(p){return {l:p,v:pa[p].t>0?pa[p].t:pa[p].c,c:pa[p].c,t:pa[p].t}}).sort(function(a,b){return b.v-a.v}).slice(0,8);
@@ -490,7 +741,7 @@ footer{
       }).join("");
     }else{
       var hint=list.length
-        ? '<div class="empty-box"><strong>Henüz sipariş eşleşmesi (yakalama) yok.</strong><br>Kara Liste Havuzu\'nda şu an <strong>'+list.length+' kayıt</strong> bulunuyor. Manuel veya test amaçlı eklenen isimler önce <strong>Kara Liste Havuzu</strong> ve <strong>Audit Log</strong> sekmesinde görünür; <strong>Yakalamalar</strong> sekmesine yalnızca DMarts sipariş tablosunda gerçek/görünür bir siparişle eşleştiğinde düşer.<br><span style="font-size:11.5px;color:#5a6270;">Test için: DMarts Order history tablosundaki bir satırda <strong>+ Frauda Ekle</strong> butonuna basın, ardından burayı yenileyin (v2.1 <code>fraud-panel.js</code> GitHub\'a yüklü olmalıdır).</span><br><button class="empty-cta" id="btn-go-havuz">Kara Liste Havuzu\'na Git →</button></div>'
+        ? '<div class="empty-box"><strong>Henüz sipariş eşleşmesi (yakalama) yok.</strong><br>Kara Liste Havuzu\'nda şu an <strong>'+list.length+' kayıt</strong> bulunuyor. Manuel veya test amaçlı eklenen isimler önce <strong>Kara Liste Havuzu</strong> ve <strong>Audit Log</strong> sekmesinde görünür; <strong>Yakalamalar</strong> sekmesine yalnızca DMarts sipariş tablosunda gerçek/görünür bir siparişle eşleştiğinde düşer.<br><span style="font-size:11.5px;color:#5a6270;">Test için: DMarts Order history tablosundaki bir satırda <strong>+ Frauda Ekle</strong> butonuna basın, ardından burayı yenileyin (v2.2 <code>fraud-panel.js</code> GitHub\'a yüklü olmalıdır).</span><br><button class="empty-cta" id="btn-go-havuz">Kara Liste Havuzu\'na Git →</button></div>'
         : 'Henüz sipariş eşleşmesi yok. v2.1 panel aktif olduğunda tespit edilen siparişler tutarıyla buraya düşer.';
       $("tb-yak").innerHTML='<tr><td colspan="8" class="empty">'+hint+'</td></tr>';
       var goBtn=$("btn-go-havuz");if(goBtn)goBtn.onclick=function(){openTab("hav")};
@@ -516,7 +767,7 @@ footer{
     $("tb-aud").innerHTML=aud.length?aud.slice(0,300).map(function(a){
       var c=(a.action==="SIL"||a.action==="TEMIZLE")?"pr":(a.action==="EKLE"?"pg":"pb");
       return '<tr><td>'+esc(dt(a.timestamp))+'</td><td><span class="p '+c+'">'+esc(a.action)+'</span></td><td>'+esc(a.store)+'</td><td>'+esc(a.actor||"—")+'</td><td>'+esc(a.targetMasked||"—")+'</td><td>'+esc([a.category,a.note].filter(Boolean).join(" • ")||"—")+'</td></tr>';
-    }).join(""):'<tr><td colspan="6" class="empty">Henüz Audit Log kaydı oluşmadı (v2.1 <code>fraud-panel.js</code> kullanıldığında ekleme/silme işlemleri burada listelenir).</td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">Henüz Audit Log kaydı oluşmadı (v2.2 <code>fraud-panel.js</code> kullanıldığında ekleme/silme işlemleri burada listelenir).</td></tr>';
   }
 
   function csv(){
@@ -540,9 +791,12 @@ footer{
 
   function fetchNode(path,t){
     return fetch(FB+path+".json?t="+t).then(function(r){
-      if(!r.ok)return {ok:false,status:r.status,data:null,path:path};
-      return r.json().then(function(d){return {ok:true,status:r.status,data:d,path:path}});
-    }).catch(function(){return {ok:false,status:0,data:null,path:path}});
+      var dHdr=r.headers?r.headers.get("Date"):null;
+      var sNow=dHdr?Date.parse(dHdr):Date.now();
+      if(!isFinite(sNow))sNow=Date.now();
+      if(!r.ok)return {ok:false,status:r.status,data:null,path:path,serverNow:sNow};
+      return r.json().then(function(d){return {ok:true,status:r.status,data:d,path:path,serverNow:sNow}});
+    }).catch(function(){return {ok:false,status:0,data:null,path:path,serverNow:Date.now()}});
   }
 
   function load(){
@@ -553,12 +807,14 @@ footer{
       fetchNode("/ys_yakalamalar",t),
       fetchNode("/ys_audit_log",t),
       fetchNode("/ys_magaza_listesi",t),
-      fetchNode("/ys_ayarlar",t)
+      fetchNode("/ys_ayarlar",t),
+      fetchNode("/ys_canli_nabiz",t)
     ]).then(function(res){
       var errs=res.filter(function(x){return !x.ok});
       setChip("hc-list","Liste",res[0].ok);
       setChip("hc-det","Yakalamalar",res[1].ok);
       setChip("hc-aud","Audit Log",res[2].ok);
+      setChip("hc-nab","Nabız",res[5].ok);
 
       var eb=$("err-banner");
       if(errs.length){
@@ -575,9 +831,13 @@ footer{
       S.aud=res[2].ok?flatAud(res[2].data):[];
       S.stores=(res[3].ok&&Array.isArray(res[3].data))?res[3].data:[];
       S.hashOnly=Boolean(res[4].ok&&res[4].data&&res[4].data.kvkkHashOnly);
+      S.pulseOk=res[5].ok;
+      S.serverNow=res[5].serverNow||Date.now();
+      S.pulse=res[5].ok?flatPulse(res[5].data):[];
 
       $("kvkk-lbl").innerText=S.hashOnly?"KVKK Hash-Only: AÇIK":"KVKK Hash-Only: KAPALI";
-      $("stxt").innerText="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")+" • "+S.list.length+" liste kaydı, "+S.det.length+" sipariş eşleşmesi";
+      var onCnt=buildPulseBuckets().online.length;
+      $("stxt").innerText="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")+" • "+onCnt+" canlı ekran, "+S.list.length+" liste kaydı, "+S.det.length+" sipariş eşleşmesi";
       popFilters();render();
     });
   }
@@ -589,11 +849,14 @@ footer{
   $("f-q").oninput=render;
   $("f-auto").onchange=function(){
     if(autoTimer){clearInterval(autoTimer);autoTimer=null}
-    if(this.checked)autoTimer=setInterval(load,60000);
+    if(this.checked)autoTimer=setInterval(load,30000);
   };
   $("btn-ref").onclick=load;
   $("btn-csv").onclick=csv;
   $("btn-prt").onclick=function(){window.print()};
+  $("btn-go-nab").onclick=function(){openTab("nab")};
+  $("btn-nab-csv").onclick=nabCsv;
+  document.querySelectorAll(".nbtn").forEach(function(b){b.onclick=function(){document.querySelectorAll(".nbtn").forEach(function(x){x.classList.remove("active")});b.classList.add("active");nabFilter=b.getAttribute("data-nf");renderNabiz()}});
   load();
 })();
 </script>
