@@ -22,7 +22,7 @@
     // YÖNETİCİ ŞİFRESİ, FORM, RAPOR VE BULUT AYARLARI
     // ==========================================
     var ADMIN_SIFRE = "1453";
-    var PANEL_VERSION = "2.4.0";
+    var PANEL_VERSION = "2.5.0";
     var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdpY8CIHk4aNL6TxRPR3qFCOpNJh02HWvw4Rz2CmWyaYvLTXw/viewform";
     var RAPOR_URL = "https://ardauzal-design.github.io/ys-fraud/";
     var FIREBASE_URL = "https://balcova-pano-default-rtdb.europe-west1.firebasedatabase.app";
@@ -53,6 +53,35 @@
     var listeGorunumKapsami = "store";
     var aktifPanelSekme = "takip";
     var sonTaramaTimer = null;
+    var SNOOZE_MS = 15 * 60 * 1000;
+    var CANCEL_24H_MS = 24 * 60 * 60 * 1000;
+    var ORIJINAL_BASLIK = (document.title || "DMarts Portal").replace(/^🚨 \(\d+\) Fraud — /, "");
+    var sonUygulananBaslik = "";
+    var snoozeBitisiOnceki = 0;
+    var duzenlenenKayitRef = null;
+    var cancelGecmisi24s = {};
+    var sonCancelKayitJson = "";
+    (function loadCancel24s() {
+        try {
+            var raw = localStorage.getItem("YS_CANCEL_HISTORY_24H");
+            if (!raw) return;
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") return;
+            var now = Date.now();
+            Object.keys(parsed).forEach(function(mKey) {
+                var inner = parsed[mKey];
+                if (!inner || typeof inner !== "object") return;
+                Object.keys(inner).forEach(function(ok) {
+                    var ts = Number(inner[ok]) || 0;
+                    if (ts > 0 && (now - ts) <= CANCEL_24H_MS) {
+                        if (!cancelGecmisi24s[mKey]) cancelGecmisi24s[mKey] = {};
+                        cancelGecmisi24s[mKey][ok] = ts;
+                    }
+                });
+            });
+            sonCancelKayitJson = JSON.stringify(cancelGecmisi24s);
+        } catch(e) {}
+    })();
 
     // Canlı Şube Nabzı (Active Presence) Ayarları
     var NABIZ_INTERVAL_MS = 60 * 1000;
@@ -259,7 +288,8 @@
         var amt = (typeof obj.amount === "number" && isFinite(obj.amount)) ? obj.amount.toFixed(2) : "0.00";
         var st = norm(obj.stage || "");
         var act = obj.activeOrder ? "1" : "0";
-        return amt + "|" + st + "|" + act;
+        var res = obj.resolution || "";
+        return amt + "|" + st + "|" + act + "|" + res;
     }
 
     function yakalamaBirlestir(eski, yeni) {
@@ -281,7 +311,62 @@
             baz.detectedAt = eski.detectedAt;
             baz.dateKey = eski.dateKey || yeni.dateKey;
         }
+        var eResTs = Date.parse(eski.resolvedAt || "") || 0;
+        var yResTs = Date.parse(yeni.resolvedAt || "") || 0;
+        if (eResTs > yResTs) {
+            baz.resolution = eski.resolution || "";
+            baz.resolvedAt = eski.resolvedAt || "";
+            baz.resolvedBy = eski.resolvedBy || "";
+        } else if (yResTs > eResTs) {
+            baz.resolution = yeni.resolution || "";
+            baz.resolvedAt = yeni.resolvedAt || "";
+            baz.resolvedBy = yeni.resolvedBy || "";
+        }
         return baz;
+    }
+
+    function kisaZamanFarki(isoStr) {
+        if (!isoStr) return "";
+        var ts = Date.parse(isoStr);
+        if (!isFinite(ts) || ts <= 0) return "";
+        var diffSn = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSn < 60) return "az önce";
+        var diffDk = Math.floor(diffSn / 60);
+        if (diffDk < 60) return diffDk + " dk önce";
+        var diffSa = Math.floor(diffDk / 60);
+        if (diffSa < 24) return diffSa + " sa önce";
+        var diffGun = Math.floor(diffSa / 24);
+        return diffGun + " gün önce";
+    }
+
+    function sonGorulmeBilgisi(kayit, rowHash, haricOrderId) {
+        if (!kayit) return "İlk eşleşme";
+        var kHash = kayit.hash || rowHash || "";
+        var kKey = kayitKimlikAnahtari(kayit);
+        var enYeniTs = 0;
+        var enYeniIso = "";
+        var enYeniStore = "";
+        Object.keys(aylikYakalamalar).forEach(function(k) {
+            var y = aylikYakalamalar[k];
+            if (!y || y.orderId === haricOrderId) return;
+            var eslesti = false;
+            if (kHash && y.targetHash && y.targetHash === kHash) eslesti = true;
+            else if (kKey && y.matchedKey && y.matchedKey === kKey) eslesti = true;
+            if (!eslesti) return;
+            var ts = Date.parse(y.detectedAt || y.updatedAt || "") || 0;
+            if (ts > enYeniTs) {
+                enYeniTs = ts;
+                enYeniIso = y.detectedAt || y.updatedAt || "";
+                enYeniStore = y.store || "";
+            }
+        });
+        if (enYeniTs > 0) {
+            return "Önceki eşleşme: " + kisaZamanFarki(enYeniIso) + (enYeniStore ? " (" + enYeniStore + ")" : "");
+        }
+        if (kayit.createdAt) {
+            return "Listeye eklenme: " + kisaZamanFarki(kayit.createdAt);
+        }
+        return "İlk eşleşme";
     }
 
     function formatTL(val) {
@@ -743,6 +828,57 @@
             }
             .ys-f-quick-add:hover { background: #e11d48 !important; color: #ffffff !important; border-color: #e11d48 !important; }
 
+            /* v2.5.0: SNOOZE, EDIT, COPY & RESOLUTION CONTROLS */
+            #ys-f-snooze-btn {
+                background: #ffffff !important; border: 1px solid #e2e8f0 !important; color: #475569 !important;
+                border-radius: 999px !important; padding: 5px 8px !important;
+                font-size: 9.5px !important; font-weight: 700 !important; cursor: pointer !important;
+                white-space: nowrap !important; flex-shrink: 0 !important; transition: all 0.15s !important;
+            }
+            #ys-f-snooze-btn:hover { background: #f1f5f9 !important; color: #0f172a !important; }
+            #ys-f-snooze-btn.active {
+                background: #fffbeb !important; border-color: #fcd34d !important; color: #92400e !important;
+            }
+            .ys-f-item-actions { display: flex !important; align-items: center !important; gap: 2px !important; flex-shrink: 0 !important; }
+            .ys-f-edit {
+                color: #94a3b8 !important; cursor: pointer !important; font-weight: 700 !important;
+                padding: 3px 5px !important; border-radius: 7px !important; font-size: 10.5px !important; flex-shrink: 0 !important;
+            }
+            .ys-f-edit:hover { color: #0f766e !important; background: #ecfdf5 !important; }
+            #ys-f-edit-modal {
+                position: absolute !important; inset: 0 !important; background: rgba(15, 23, 42, 0.42) !important;
+                display: none !important; align-items: center !important; justify-content: center !important;
+                padding: 14px !important; z-index: 20 !important;
+            }
+            #ys-f-edit-modal.open { display: flex !important; }
+            .ys-f-modal-card {
+                width: 100% !important; background: #ffffff !important; border-radius: 14px !important;
+                border: 1px solid #e2e8f0 !important; padding: 12px !important;
+                box-shadow: 0 18px 36px rgba(15, 23, 42, 0.25) !important;
+            }
+            .ys-f-modal-title {
+                font-size: 11px !important; font-weight: 800 !important; color: #0f172a !important;
+                margin-bottom: 3px !important;
+            }
+            .ys-f-modal-sub {
+                font-size: 9.5px !important; color: #64748b !important; margin-bottom: 9px !important;
+            }
+            .ys-f-res-wrap {
+                display: inline-flex !important; flex-wrap: wrap !important; align-items: center !important;
+                gap: 4px !important; margin-left: 6px !important; vertical-align: middle !important;
+            }
+            .ys-f-copy-case, .ys-f-res-btn {
+                border: 1px solid #cbd5e1 !important; background: #ffffff !important; color: #334155 !important;
+                padding: 1.5px 6px !important; border-radius: 999px !important;
+                font-size: 9px !important; font-weight: 700 !important; cursor: pointer !important;
+                line-height: 1.35 !important; transition: all 0.14s !important;
+            }
+            .ys-f-copy-case:hover { background: #0f172a !important; color: #ffffff !important; border-color: #0f172a !important; }
+            .ys-f-res-btn.int:hover { background: #ecfdf5 !important; color: #0f766e !important; border-color: #6ee7b7 !important; }
+            .ys-f-res-btn.int.active { background: #0f766e !important; color: #ffffff !important; border-color: #0f766e !important; }
+            .ys-f-res-btn.fp:hover { background: #f1f5f9 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+            .ys-f-res-btn.fp.active { background: #475569 !important; color: #ffffff !important; border-color: #475569 !important; }
+
             #ys-copy-toast {
                 position: fixed !important; top: 18px !important; left: 50% !important; transform: translateX(-50%) !important;
                 background: #0f172a !important; color: #f8fafc !important;
@@ -773,10 +909,73 @@
         } catch(e) {}
     }
 
+    function getSnoozeRemainMs() {
+        var until = Number(localStorage.getItem("YS_SOUND_SNOOZE_UNTIL")) || 0;
+        var rem = until - Date.now();
+        if (rem <= 0) {
+            if (until > 0) localStorage.removeItem("YS_SOUND_SNOOZE_UNTIL");
+            return 0;
+        }
+        return rem;
+    }
+
+    function isSoundBlocked() {
+        if (localStorage.getItem("YS_SOUND_MUTED") === "true") return true;
+        return getSnoozeRemainMs() > 0;
+    }
+
+    function tabBaslikGuncelle(aktifSayi) {
+        try {
+            if (document.title && document.title !== sonUygulananBaslik && document.title.indexOf("🚨 (") !== 0) {
+                ORIJINAL_BASLIK = document.title;
+            }
+            var hedef = (aktifSayi > 0)
+                ? ("🚨 (" + aktifSayi + ") Fraud — " + ORIJINAL_BASLIK)
+                : ORIJINAL_BASLIK;
+            if (document.title !== hedef) {
+                document.title = hedef;
+                sonUygulananBaslik = hedef;
+            }
+        } catch(e) {}
+    }
+
+    function masaustuBildirimGonder(baslik, govde, orderKey) {
+        try {
+            if (localStorage.getItem("YS_DESKTOP_NOTIF") !== "true") return;
+            if (!("Notification" in window) || Notification.permission !== "granted") return;
+            var n = new Notification(baslik, {
+                body: govde,
+                tag: "ys-fraud-" + (orderKey || Date.now()),
+                requireInteraction: false
+            });
+            n.onclick = function() {
+                try { window.focus(); } catch(e) {}
+                try { this.close(); } catch(e) {}
+            };
+        } catch(e) {}
+    }
+
+    function vakaOzetiOlustur(r, eslesenKayit, detObj) {
+        var maskOn = localStorage.getItem("YS_MASK_NAMES") === "true";
+        var resText = "";
+        if (detObj && detObj.resolution === "intervened") resText = " | Karar: Müdahale Edildi";
+        else if (detObj && detObj.resolution === "false_positive") resText = " | Karar: Yanlış Alarm";
+        var amtVal = (detObj && typeof detObj.amount === "number" && detObj.amount > 0) ? detObj.amount : r.amountVal;
+        return "Mağaza: " + getAktifMagaza() +
+            " | Sipariş: #" + r.orderKey +
+            " | Tutar: " + formatTL(amtVal) +
+            " | Müşteri: " + (maskOn ? maskName(r.rawName) : r.rawName) +
+            " | Kayıt Şubesi: " + eslesenKayit.store +
+            " | Kategori: " + (eslesenKayit.category || "Belirtilmedi") +
+            (eslesenKayit.note ? " | Not: " + eslesenKayit.note : "") +
+            " | Durum: " + (r.stageRaw || (detObj && detObj.stage) || "—") +
+            resText;
+    }
+
     var audioCtx = null;
     function acilDurumAlarmiCal() {
         try {
-            if (localStorage.getItem("YS_SOUND_MUTED") === "true") return;
+            if (isSoundBlocked()) return;
             var soundMode = localStorage.getItem("YS_SOUND_MODE") || "siren";
             if (!audioCtx) {
                 var AudioCtxClass = window.AudioContext || window.webkitAudioContext;
@@ -1368,7 +1567,7 @@
 
         var today = getBugunAnahtari();
         var aktifMagazaNorm = norm(getAktifMagaza());
-        var todayCount = 0, todayTutar = 0, todayActiveTutar = 0, monthCount = 0, monthTutar = 0;
+        var todayCount = 0, todayTutar = 0, todayActiveTutar = 0, todaySavedTutar = 0, monthCount = 0, monthTutar = 0;
 
         Object.keys(aylikYakalamalar).forEach(function(ok) {
             var y = aylikYakalamalar[ok];
@@ -1379,12 +1578,18 @@
             if (y.dateKey === today && norm(y.store) === aktifMagazaNorm) {
                 todayCount++;
                 todayTutar += amt;
-                if (y.activeOrder) todayActiveTutar += amt;
+                if (y.resolution === "intervened") {
+                    todaySavedTutar += amt;
+                } else if (y.activeOrder && y.resolution !== "false_positive") {
+                    todayActiveTutar += amt;
+                }
             }
         });
 
         todayValEl.innerText = formatTL(todayTutar);
-        todaySubEl.innerText = todayCount + " eşleşen sipariş (Şube)";
+        todaySubEl.innerText = todaySavedTutar > 0
+            ? (todayCount + " sipariş • Kurtarılan: " + formatTL(todaySavedTutar))
+            : (todayCount + " eşleşen sipariş (Şube)");
         riskValEl.innerText = formatTL(todayActiveTutar);
         riskSubEl.innerText = "Bu ay TR: " + monthCount + " • " + formatTL(monthTutar);
     }
@@ -1460,7 +1665,10 @@
 
                 var noteHtml = itemObj.note ? '<span class="ys-f-note-txt">' + escapeHtml(itemObj.note) + '</span>' : '';
                 var actionHtml = silmeIzinli
-                    ? '<span class="ys-f-del" title="' + (adminModeAktif ? 'Merkez Admin: Kaydı Sil' : 'Kendi şubenize ait bu kaydı sil') + '">✕</span>'
+                    ? '<div class="ys-f-item-actions">' +
+                        '<span class="ys-f-edit" title="Kategori veya notu düzenle">✎</span>' +
+                        '<span class="ys-f-del" title="' + (adminModeAktif ? 'Merkez Admin: Kaydı Sil' : 'Kendi şubenize ait bu kaydı sil') + '">✕</span>' +
+                      '</div>'
                     : '<span class="ys-f-locked-ico" title="Başka mağazanın kaydı — yalnızca Merkez Admin panelinden silinebilir">🔒</span>';
 
                 item.innerHTML =
@@ -1471,6 +1679,16 @@
                         noteHtml +
                     '</div>' + actionHtml;
 
+                var editBtn = item.querySelector(".ys-f-edit");
+                if (editBtn) {
+                    editBtn.onclick = function() {
+                        if (!isOwnStore && !adminModeAktif) {
+                            toastGoster("🔒 Başka mağazanın kaydını yalnızca Merkez Admin düzenleyebilir.");
+                            return;
+                        }
+                        kayitDuzenleModalAc(itemObj, shownName);
+                    };
+                }
                 var delBtn = item.querySelector(".ys-f-del");
                 if (delBtn) {
                     delBtn.onclick = function() {
@@ -1513,6 +1731,58 @@
                 box.appendChild(item);
             });
         } catch(e) {}
+    }
+
+    function kayitDuzenleModalAc(itemObj, shownName) {
+        var modal = document.getElementById("ys-f-edit-modal");
+        var sub = document.getElementById("ys-f-edit-sub");
+        var catSel = document.getElementById("ys-f-edit-cat");
+        var noteInp = document.getElementById("ys-f-edit-note");
+        if (!modal || !catSel || !noteInp) return;
+        duzenlenenKayitRef = itemObj;
+        if (sub) sub.innerText = shownName + " • " + itemObj.store;
+        var mevcutKat = (itemObj.category && VAKA_KATEGORILERI.indexOf(itemObj.category) !== -1) ? itemObj.category : "Diğer";
+        catSel.value = mevcutKat;
+        noteInp.value = itemObj.note || "";
+        modal.classList.add("open");
+        setTimeout(function() { try { noteInp.focus(); } catch(e) {} }, 60);
+    }
+
+    function kayitDuzenleModalKapat() {
+        var modal = document.getElementById("ys-f-edit-modal");
+        if (modal) modal.classList.remove("open");
+        duzenlenenKayitRef = null;
+    }
+
+    function yakalamaKararKaydet(orderKey, karar, detectionBase) {
+        if (!orderKey || !detectionBase) return;
+        var sKey = safeFbKey(orderKey);
+        var onceki = aylikYakalamalar[sKey] || detectionBase;
+        var yeniKarar = (onceki.resolution === karar) ? "" : karar;
+        var oncekiImza = yakalamaImzalari[orderKey] || yakalamaImzasi(onceki);
+        var simdiIso = new Date().toISOString();
+        var guncel = Object.assign({}, onceki, {
+            orderId: orderKey,
+            resolution: yeniKarar,
+            resolvedAt: yeniKarar ? simdiIso : "",
+            resolvedBy: yeniKarar ? getActorName() : "",
+            updatedAt: simdiIso
+        });
+        yakalamaImzalari[orderKey] = yakalamaImzasi(guncel);
+        yakalamaSonYazim[orderKey] = Date.now();
+        yakalamaBulutaYaz(guncel, oncekiImza);
+
+        var actName = yeniKarar === "intervened" ? "MUDAHALE" : (yeniKarar === "false_positive" ? "YANLIS_ALARM" : "KARAR_GERI_AL");
+        auditLogYaz(actName, {
+            targetMasked: guncel.nameMasked || "",
+            targetHash: guncel.targetHash || "",
+            category: guncel.category || "",
+            note: "Sipariş #" + orderKey + " • " + formatTL(guncel.amount || 0)
+        });
+        if (yeniKarar === "intervened") toastGoster("✅ Müdahale edildi olarak işaretlendi: #" + orderKey);
+        else if (yeniKarar === "false_positive") toastGoster("ℹ️ Yanlış alarm olarak işaretlendi: #" + orderKey);
+        else toastGoster("↩️ Karar temizlendi: #" + orderKey);
+        setTimeout(function() { taramaTekTur(); }, 80);
     }
 
     // ==========================================
@@ -1725,10 +1995,23 @@
 
     function syncMuteUI() {
         var muted = localStorage.getItem("YS_SOUND_MUTED") === "true";
+        var remMs = getSnoozeRemainMs();
+        var snoozeOn = remMs > 0;
+        var remDk = Math.ceil(remMs / 60000);
         var qm = document.getElementById("ys-f-quick-mute");
         var m2 = document.getElementById("ys-f-mute-btn");
+        var sb = document.getElementById("ys-f-snooze-btn");
+        var sba = document.getElementById("ys-f-snooze-ayar-btn");
         if (qm) qm.innerText = muted ? "🔇 Sessiz" : "🔊 Ses";
         if (m2) m2.innerText = muted ? "🔇 Sessiz" : "🔊 Açık";
+        if (sb) {
+            sb.classList.toggle("active", snoozeOn);
+            sb.innerText = snoozeOn ? ("⏱ " + remDk + " dk") : "15 dk";
+            sb.title = snoozeOn ? ("Ses " + remDk + " dakika daha kapalı — açmak için tıklayın") : "Alarm sesini 15 dakika ertele";
+        }
+        if (sba) {
+            sba.innerText = snoozeOn ? ("⏱ Ertele (" + remDk + " dk)") : "⏱ 15 dk Sustur";
+        }
     }
 
     function adminUIStateGuncelle() {
@@ -1770,6 +2053,7 @@
             var isMinimized = localStorage.getItem("YS_PANEL_MINIMIZED") === "true";
             var soundMode = localStorage.getItem("YS_SOUND_MODE") || "siren";
             var maskNames = localStorage.getItem("YS_MASK_NAMES") === "true";
+            var desktopNotif = localStorage.getItem("YS_DESKTOP_NOTIF") === "true";
             var slackAuto = localStorage.getItem("YS_SLACK_AUTO") === "true";
             var savedActor = localStorage.getItem("YS_ACTOR_NAME") || "";
             var savedWebhook = localStorage.getItem("YS_SLACK_WEBHOOK") || "";
@@ -1791,7 +2075,7 @@
                     '</div>' +
                     '<div class="ys-f-hdr-right">' +
                         '<span id="ys-f-badge" title="Bu Şube / Toplam Havuz">0 / 0</span>' +
-                        '<button id="ys-f-toggle-btn" title="Küçült / Genişlet">' + (isMinimized ? '▲' : '—') + '</button>' +
+                        '<button id="ys-f-toggle-btn" title="Küçült / Genişlet (Alt+F)">' + (isMinimized ? '▲' : '—') + '</button>' +
                     '</div>' +
                 '</div>' +
                 '<div id="ys-f-tabs">' +
@@ -1805,6 +2089,7 @@
                     '<div class="ys-f-pane active" id="ys-f-pane-takip">' +
                         '<div class="ys-f-status-row">' +
                             '<div id="ys-f-tab-status" class="ys-tab-inactive"><span class="ys-f-pulse"></span><span id="ys-f-status-txt">Kontrol ediliyor...</span></div>' +
+                            '<button id="ys-f-snooze-btn" title="Alarm sesini 15 dakika ertele">15 dk</button>' +
                             '<button id="ys-f-quick-mute" title="Alarm sesini aç/kapat">🔊 Ses</button>' +
                         '</div>' +
                         '<div id="ys-f-live-strip" title="Canlı çevrimiçi panel sayısı — yenilemek için tıklayın">' +
@@ -1859,16 +2144,20 @@
                             '<div class="ys-f-card-title"><span>Alarm &amp; Ses Ayarı</span></div>' +
                             '<div class="ys-f-group">' +
                                 '<button class="ys-f-btn-sub" id="ys-f-test-sound" style="flex:1;">📢 Alarm Test</button>' +
-                                '<select id="ys-f-sound-mode" style="width:90px;flex:none;">' +
+                                '<select id="ys-f-sound-mode" style="width:104px;flex:none;">' +
                                     '<option value="siren" ' + (soundMode === 'siren' ? 'selected' : '') + '>🚨 Siren</option>' +
                                     '<option value="bip" ' + (soundMode === 'bip' ? 'selected' : '') + '>🔔 Bip</option>' +
                                 '</select>' +
-                                '<button class="ys-f-btn-sub" id="ys-f-mute-btn" style="width:74px;">🔊 Açık</button>' +
+                            '</div>' +
+                            '<div class="ys-f-group" style="margin-bottom:0;">' +
+                                '<button class="ys-f-btn-sub" id="ys-f-snooze-ayar-btn" style="flex:1;" title="15 dakika ertele">⏱ 15 dk Sustur</button>' +
+                                '<button class="ys-f-btn-sub" id="ys-f-mute-btn" style="flex:1;">🔊 Açık</button>' +
                             '</div>' +
                         '</div>' +
                         '<div class="ys-f-card">' +
                             '<div class="ys-f-card-title"><span>Görünüm &amp; Operatör</span></div>' +
                             '<label class="ys-f-check-lbl"><input type="checkbox" id="ys-f-mask-chk" ' + (maskNames ? 'checked' : '') + '> İsimleri maskeli göster (D*** T***)</label>' +
+                            '<label class="ys-f-check-lbl"><input type="checkbox" id="ys-f-desktop-notif" ' + (desktopNotif ? 'checked' : '') + '> Masaüstü bildirimi (sekme arkadayken)</label>' +
                             '<div class="ys-f-group"><input type="text" id="ys-f-actor-inp" value="' + escapeHtml(savedActor) + '" placeholder="Adınız (Audit Log için opsiyonel)"></div>' +
                         '</div>' +
                         '<div class="ys-f-admin-card" id="ys-f-admin-card">' +
@@ -1911,6 +2200,18 @@
                         '</div>' +
                     '</div>' +
                 '</div>' +
+                '<div id="ys-f-edit-modal">' +
+                    '<div class="ys-f-modal-card">' +
+                        '<div class="ys-f-modal-title">Kaydı Düzenle</div>' +
+                        '<div class="ys-f-modal-sub" id="ys-f-edit-sub">—</div>' +
+                        '<div class="ys-f-group"><select id="ys-f-edit-cat">' + catOptionsHtml + '</select></div>' +
+                        '<div class="ys-f-group"><input type="text" id="ys-f-edit-note" placeholder="Kısa not..."></div>' +
+                        '<div class="ys-f-group" style="margin-bottom:0;">' +
+                            '<button class="ys-f-btn-sub" id="ys-f-edit-cancel" style="flex:1;">İptal</button>' +
+                            '<button class="ys-f-btn-primary" id="ys-f-edit-save" style="flex:1;">Kaydet</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
                 '<div id="ys-f-footer">' +
                     '<div class="ys-f-action-row">' +
                         '<a href="' + FORM_URL + '" target="_blank" rel="noopener noreferrer" id="ys-f-form-link" class="ys-f-form-btn">📋 Fraud Formu</a>' +
@@ -1922,12 +2223,18 @@
             makeDraggable(panel, document.getElementById("ys-f-header"));
 
             // Event Bindings
-            document.getElementById("ys-f-toggle-btn").onclick = function(e) {
-                e.stopPropagation();
+            function togglePanelMinimize() {
                 var p = document.getElementById("ys-fraud-panel");
+                var tb = document.getElementById("ys-f-toggle-btn");
+                if (!p || !tb) return;
                 var min = p.classList.toggle("minimized");
                 localStorage.setItem("YS_PANEL_MINIMIZED", min.toString());
-                this.innerText = min ? "▲" : "—";
+                tb.innerText = min ? "▲" : "—";
+            }
+            window._ysToggleFraudPanel = togglePanelMinimize;
+            document.getElementById("ys-f-toggle-btn").onclick = function(e) {
+                e.stopPropagation();
+                togglePanelMinimize();
             };
 
             document.getElementById("ys-f-nav-takip").onclick = function() { switchPanelTab("takip"); };
@@ -1992,10 +2299,104 @@
             function toggleMute() {
                 var currentMute = localStorage.getItem("YS_SOUND_MUTED") === "true";
                 localStorage.setItem("YS_SOUND_MUTED", (!currentMute).toString());
+                if (currentMute) localStorage.removeItem("YS_SOUND_SNOOZE_UNTIL");
+                syncMuteUI();
+            }
+            function toggleSnooze15() {
+                if (getSnoozeRemainMs() > 0) {
+                    localStorage.removeItem("YS_SOUND_SNOOZE_UNTIL");
+                    snoozeBitisiOnceki = 0;
+                    toastGoster("🔊 Alarm sesi tekrar açıldı.");
+                } else {
+                    var until = Date.now() + SNOOZE_MS;
+                    localStorage.setItem("YS_SOUND_SNOOZE_UNTIL", String(until));
+                    snoozeBitisiOnceki = until;
+                    toastGoster("⏱ Alarm sesi 15 dakika ertelendi.");
+                }
                 syncMuteUI();
             }
             document.getElementById("ys-f-quick-mute").onclick = toggleMute;
             document.getElementById("ys-f-mute-btn").onclick = toggleMute;
+            document.getElementById("ys-f-snooze-btn").onclick = toggleSnooze15;
+            document.getElementById("ys-f-snooze-ayar-btn").onclick = toggleSnooze15;
+
+            document.getElementById("ys-f-edit-cancel").onclick = kayitDuzenleModalKapat;
+            document.getElementById("ys-f-edit-modal").onclick = function(e) {
+                if (e.target === this) kayitDuzenleModalKapat();
+            };
+            document.getElementById("ys-f-edit-save").onclick = function() {
+                var ref = duzenlenenKayitRef;
+                if (!ref) return;
+                var yeniKat = document.getElementById("ys-f-edit-cat").value;
+                var yeniNot = document.getElementById("ys-f-edit-note").value.trim().slice(0, 180);
+                var hedefId = ref.id || "";
+                var hedefHash = ref.hash || "";
+                var hedefNorm = ref.name ? norm(ref.name) : "";
+                var hedefStore = norm(ref.store);
+                var shown = displayNameFor(ref);
+                bulutListeMutasyon(function(cloudList) {
+                    return cloudList.map(function(x) {
+                        var match = false;
+                        if (hedefId && x.id && x.id === hedefId) match = true;
+                        else if (norm(x.store) === hedefStore) {
+                            if (hedefHash && x.hash && x.hash === hedefHash) match = true;
+                            else if (hedefNorm && x.name && norm(x.name) === hedefNorm) match = true;
+                        }
+                        if (!match) return x;
+                        return Object.assign({}, x, {
+                            category: yeniKat,
+                            note: yeniNot,
+                            updatedAt: new Date().toISOString(),
+                            updatedBy: getActorName()
+                        });
+                    });
+                }, false, function() {
+                    auditLogYaz("DUZENLE", {
+                        targetMasked: ref.nameMasked || maskName(shown),
+                        targetHash: hedefHash,
+                        category: yeniKat,
+                        note: (yeniNot ? ("Not: " + yeniNot + " • ") : "") + "Şube: " + ref.store
+                    });
+                    kayitDuzenleModalKapat();
+                    toastGoster("✎ Kayıt güncellendi: " + shown);
+                });
+            };
+            document.getElementById("ys-f-edit-note").onkeydown = function(e) {
+                if (e.key === "Enter") document.getElementById("ys-f-edit-save").click();
+                if (e.key === "Escape") kayitDuzenleModalKapat();
+            };
+
+            document.getElementById("ys-f-desktop-notif").onchange = function() {
+                var chk = this;
+                if (!chk.checked) {
+                    localStorage.setItem("YS_DESKTOP_NOTIF", "false");
+                    toastGoster("ℹ️ Masaüstü bildirimleri kapatıldı.");
+                    return;
+                }
+                if (!("Notification" in window)) {
+                    chk.checked = false;
+                    toastGoster("⚠️ Bu tarayıcı masaüstü bildirimini desteklemiyor.");
+                    return;
+                }
+                if (Notification.permission === "granted") {
+                    localStorage.setItem("YS_DESKTOP_NOTIF", "true");
+                    toastGoster("🔔 Masaüstü bildirimleri aktif!");
+                } else if (Notification.permission === "denied") {
+                    chk.checked = false;
+                    toastGoster("⚠️ Tarayıcı bildirim izni engellenmiş. Adres çubuğundaki kilit simgesinden izin verin.", 4500);
+                } else {
+                    Notification.requestPermission().then(function(perm) {
+                        if (perm === "granted") {
+                            localStorage.setItem("YS_DESKTOP_NOTIF", "true");
+                            toastGoster("🔔 Masaüstü bildirimleri aktif!");
+                        } else {
+                            chk.checked = false;
+                            localStorage.setItem("YS_DESKTOP_NOTIF", "false");
+                            toastGoster("⚠️ Bildirim izni verilmedi.");
+                        }
+                    });
+                }
+            };
 
             document.getElementById("ys-f-sound-mode").onchange = function() {
                 localStorage.setItem("YS_SOUND_MODE", this.value);
@@ -2200,6 +2601,27 @@
 
     window.addEventListener("pagehide", nabizSilCikis);
 
+    document.addEventListener("keydown", function(e) {
+        try {
+            if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "f" || e.key === "F" || e.code === "KeyF")) {
+                e.preventDefault();
+                if (window._ysToggleFraudPanel) window._ysToggleFraudPanel();
+            }
+        } catch(err) {}
+    });
+
+    setInterval(function() {
+        var storedUntil = Number(localStorage.getItem("YS_SOUND_SNOOZE_UNTIL")) || 0;
+        if (storedUntil > 0 && Date.now() >= storedUntil) {
+            localStorage.removeItem("YS_SOUND_SNOOZE_UNTIL");
+            snoozeBitisiOnceki = 0;
+            syncMuteUI();
+            toastGoster("🔔 15 dakikalık erteleme bitti — alarm sesi tekrar açık.");
+        } else if (storedUntil > 0) {
+            syncMuteUI();
+        }
+    }, 10000);
+
     document.addEventListener("visibilitychange", function() {
         if (!document.hidden) {
             buluttanCek(false);
@@ -2223,7 +2645,7 @@
         var musteriCell = cells[idxObj.musteriIdx];
         if (!musteriCell) return null;
         var cloneCell = musteriCell.cloneNode(true);
-        cloneCell.querySelectorAll("button, span.ys-f-alert-badge, span.ys-f-repeat-badge").forEach(function(b) { b.remove(); });
+        cloneCell.querySelectorAll("button, span.ys-f-alert-badge, span.ys-f-repeat-badge, div.ys-f-res-wrap, span.ys-f-res-wrap").forEach(function(b) { b.remove(); });
         var rawName = (cloneCell.innerText || cloneCell.textContent || "").trim();
         if (!rawName || rawName.length < 2 || rawName === "—" || rawName === "-") return null;
 
@@ -2280,6 +2702,21 @@
             var rows = document.querySelectorAll('table tbody tr, div[role="row"]');
             var parsedRows = [];
             var cancelCounts = {};
+            var nowMs = Date.now();
+            var cancelDegisti = false;
+            Object.keys(cancelGecmisi24s).forEach(function(mKey) {
+                var grp = cancelGecmisi24s[mKey];
+                Object.keys(grp).forEach(function(ok) {
+                    if ((nowMs - grp[ok]) > CANCEL_24H_MS) {
+                        delete grp[ok];
+                        cancelDegisti = true;
+                    }
+                });
+                if (Object.keys(grp).length === 0) {
+                    delete cancelGecmisi24s[mKey];
+                    cancelDegisti = true;
+                }
+            });
 
             rows.forEach(function(rowEl) {
                 var r = extractRowData(rowEl, idxObj);
@@ -2291,8 +2728,29 @@
                 if (iptalMi) {
                     if (!cancelCounts[r.musteriNorm]) cancelCounts[r.musteriNorm] = new Set();
                     cancelCounts[r.musteriNorm].add(r.orderKey);
+                    if (!cancelGecmisi24s[r.musteriNorm]) cancelGecmisi24s[r.musteriNorm] = {};
+                    if (!cancelGecmisi24s[r.musteriNorm][r.orderKey]) {
+                        cancelGecmisi24s[r.musteriNorm][r.orderKey] = nowMs;
+                        cancelDegisti = true;
+                    }
                 }
             });
+            Object.keys(cancelGecmisi24s).forEach(function(mKey) {
+                if (!cancelCounts[mKey]) cancelCounts[mKey] = new Set();
+                Object.keys(cancelGecmisi24s[mKey]).forEach(function(ok) {
+                    cancelCounts[mKey].add(ok);
+                });
+            });
+            if (cancelDegisti) {
+                try {
+                    var cJson = JSON.stringify(cancelGecmisi24s);
+                    if (cJson !== sonCancelKayitJson) {
+                        sonCancelKayitJson = cJson;
+                        localStorage.setItem("YS_CANCEL_HISTORY_24H", cJson);
+                    }
+                } catch(e) {}
+            }
+            var aktifFraudSayisi = 0;
 
             var storeCounts = hesaplaMagazaSayilari(TUM_BULUT_LISTESI);
 
@@ -2330,13 +2788,16 @@
                 var iptalSayisi = cancelCounts[r.musteriNorm] ? cancelCounts[r.musteriNorm].size : 0;
                 var mevcutRepeat = r.musteriCell.querySelector(".ys-f-repeat-badge");
                 if (iptalSayisi >= 2) {
+                    var repTxt = "⚠️ Tekrarlı İptal (" + iptalSayisi + "x • 24s)";
                     if (!mevcutRepeat) {
                         var rb = document.createElement("span");
                         rb.className = "ys-f-repeat-badge";
-                        rb.innerText = "⚠️ Tekrarlı İptal (" + iptalSayisi + "x)";
+                        rb.innerText = repTxt;
+                        rb.title = "Son 24 saatte bu müşteriye ait " + iptalSayisi + " farklı iptal siparişi tespit edildi.";
                         r.musteriCell.appendChild(rb);
                     } else {
-                        mevcutRepeat.innerText = "⚠️ Tekrarlı İptal (" + iptalSayisi + "x)";
+                        if (mevcutRepeat.innerText !== repTxt) mevcutRepeat.innerText = repTxt;
+                        mevcutRepeat.title = "Son 24 saatte bu müşteriye ait " + iptalSayisi + " farklı iptal siparişi tespit edildi.";
                     }
                 } else if (mevcutRepeat) {
                     mevcutRepeat.remove();
@@ -2370,18 +2831,24 @@
                     var multiCnt = combinedScan.size || 1;
                     var badgeText = "🚨 FRAUD (" + eslesenKayit.store + (multiCnt >= 2 ? " • " + multiCnt + " şube" : "") + ")";
 
+                    var sDetKey = safeFbKey(r.orderKey);
+                    var mevcutDet = aylikYakalamalar[sDetKey] || null;
+                    var sonGorulme = sonGorulmeBilgisi(eslesenKayit, rowHash, r.orderKey);
+                    var badgeTitle = (eslesenKayit.category || "Belirtilmedi") +
+                        (eslesenKayit.note ? " — " + eslesenKayit.note : "") +
+                        " | " + sonGorulme;
+
                     if (!mevcutRozet) {
                         var badge = document.createElement("span");
                         badge.className = "ys-f-alert-badge";
                         badge.innerText = badgeText;
-                        badge.title = (eslesenKayit.category || "") + (eslesenKayit.note ? " — " + eslesenKayit.note : "");
+                        badge.title = badgeTitle;
                         r.musteriCell.appendChild(badge);
-                    } else if (mevcutRozet.innerText !== badgeText) {
-                        mevcutRozet.innerText = badgeText;
+                    } else {
+                        if (mevcutRozet.innerText !== badgeText) mevcutRozet.innerText = badgeText;
+                        if (mevcutRozet.title !== badgeTitle) mevcutRozet.title = badgeTitle;
                     }
 
-                    var sDetKey = safeFbKey(r.orderKey);
-                    var mevcutDet = aylikYakalamalar[sDetKey] || null;
                     var seciliTutar = r.amountVal;
                     var seciliTutarRaw = r.amountRaw;
                     if (seciliTutar <= 0 && mevcutDet && typeof mevcutDet.amount === "number" && mevcutDet.amount > 0) {
@@ -2407,8 +2874,74 @@
                         pageMode: pageState.mode,
                         detectedAt: (mevcutDet && mevcutDet.detectedAt) ? mevcutDet.detectedAt : simdiIso,
                         dateKey: (mevcutDet && mevcutDet.dateKey) ? mevcutDet.dateKey : getBugunAnahtari(),
+                        resolution: (mevcutDet && mevcutDet.resolution) ? mevcutDet.resolution : "",
+                        resolvedAt: (mevcutDet && mevcutDet.resolvedAt) ? mevcutDet.resolvedAt : "",
+                        resolvedBy: (mevcutDet && mevcutDet.resolvedBy) ? mevcutDet.resolvedBy : "",
                         updatedAt: simdiIso
                     };
+
+                    var kararDurum = detectionObj.resolution || "";
+                    if (!bitmisSiparisMi && kararDurum !== "false_positive" && kararDurum !== "intervened") {
+                        aktifFraudSayisi++;
+                    }
+                    if (kararDurum === "intervened") {
+                        r.rowEl.style.setProperty("background-color", "#f0fdf4", "important");
+                        r.rowEl.style.setProperty("border-left", "3px solid #0f766e", "important");
+                    } else if (kararDurum === "false_positive") {
+                        r.rowEl.style.setProperty("background-color", "#f8fafc", "important");
+                        r.rowEl.style.setProperty("border-left", "3px solid #94a3b8", "important");
+                    }
+
+                    var resWrap = r.musteriCell.querySelector(".ys-f-res-wrap");
+                    if (!resWrap) {
+                        resWrap = document.createElement("span");
+                        resWrap.className = "ys-f-res-wrap";
+                        var cpBtn = document.createElement("button");
+                        cpBtn.className = "ys-f-copy-case";
+                        cpBtn.innerText = "📋";
+                        cpBtn.title = "Tüm vaka özetini panoya kopyala";
+                        var intBtn = document.createElement("button");
+                        intBtn.className = "ys-f-res-btn int";
+                        intBtn.innerText = "✓ Müdahale";
+                        intBtn.title = "Müdahale edildi / önlendi olarak işaretle";
+                        var fpBtn = document.createElement("button");
+                        fpBtn.className = "ys-f-res-btn fp";
+                        fpBtn.innerText = "× Yanlış";
+                        fpBtn.title = "Yanlış alarm (isim benzerliği vb.) olarak işaretle";
+                        resWrap.appendChild(cpBtn);
+                        resWrap.appendChild(intBtn);
+                        resWrap.appendChild(fpBtn);
+                        r.musteriCell.appendChild(resWrap);
+                    }
+                    var wCp = resWrap.querySelector(".ys-f-copy-case");
+                    var wInt = resWrap.querySelector(".ys-f-res-btn.int");
+                    var wFp = resWrap.querySelector(".ys-f-res-btn.fp");
+                    if (wInt) {
+                        wInt.classList.toggle("active", kararDurum === "intervened");
+                        wInt.innerText = (kararDurum === "intervened") ? "✓ Müdahale Edildi" : "✓ Müdahale";
+                        wInt.onclick = function(e) {
+                            e.stopPropagation(); e.preventDefault();
+                            yakalamaKararKaydet(r.orderKey, "intervened", detectionObj);
+                        };
+                    }
+                    if (wFp) {
+                        wFp.classList.toggle("active", kararDurum === "false_positive");
+                        wFp.innerText = (kararDurum === "false_positive") ? "× Yanlış Alarm" : "× Yanlış";
+                        wFp.onclick = function(e) {
+                            e.stopPropagation(); e.preventDefault();
+                            yakalamaKararKaydet(r.orderKey, "false_positive", detectionObj);
+                        };
+                    }
+                    if (wCp) {
+                        wCp.onclick = function(e) {
+                            e.stopPropagation(); e.preventDefault();
+                            var copyTxt = vakaOzetiOlustur(r, eslesenKayit, aylikYakalamalar[sDetKey] || detectionObj);
+                            sonYakalamaOzeti = copyTxt;
+                            try { if (navigator.clipboard) navigator.clipboard.writeText(copyTxt); } catch(err) {}
+                            toastGoster("📋 Vaka özeti kopyalandı (#" + r.orderKey + ")");
+                        };
+                    }
+
                     var yeniImza = yakalamaImzasi(detectionObj);
                     var oncekiImza = yakalamaImzalari[r.orderKey] || (mevcutDet ? yakalamaImzasi(mevcutDet) : "");
                     var sonYaz = yakalamaSonYazim[r.orderKey] || 0;
@@ -2420,18 +2953,18 @@
 
                     if (!tespitEdilenler.has(r.orderKey)) {
                         tespitEdilenler.add(r.orderKey);
-                        var ozet = "Mağaza: " + getAktifMagaza() +
-                            " | Sipariş: #" + r.orderKey +
-                            " | Tutar: " + formatTL(r.amountVal) +
-                            " | Müşteri: " + (localStorage.getItem("YS_MASK_NAMES") === "true" ? maskName(r.rawName) : r.rawName) +
-                            " | Kayıt Şubesi: " + eslesenKayit.store +
-                            " | Kategori: " + (eslesenKayit.category || "Belirtilmedi") +
-                            " | Durum: " + (r.stageRaw || "—");
+                        var ozet = vakaOzetiOlustur(r, eslesenKayit, aylikYakalamalar[sDetKey] || detectionObj);
                         sonYakalamaOzeti = ozet;
 
-                        if (!bitmisSiparisMi) {
+                        if (!bitmisSiparisMi && kararDurum !== "false_positive" && kararDurum !== "intervened") {
+                            var gosterilenAd = localStorage.getItem("YS_MASK_NAMES") === "true" ? maskName(r.rawName) : r.rawName;
                             acilDurumAlarmiCal();
-                            toastGoster("🚨 FRAUD! " + (localStorage.getItem("YS_MASK_NAMES") === "true" ? maskName(r.rawName) : r.rawName) + " • " + formatTL(r.amountVal) + " (" + eslesenKayit.store + ")");
+                            toastGoster("🚨 FRAUD! " + gosterilenAd + " • " + formatTL(seciliTutar) + " (" + eslesenKayit.store + ")");
+                            masaustuBildirimGonder(
+                                "🚨 Fraud Uyarısı • " + formatTL(seciliTutar),
+                                gosterilenAd + " (#" + r.orderKey + ") — " + eslesenKayit.store + " • " + (eslesenKayit.category || "Belirtilmedi"),
+                                r.orderKey
+                            );
                             if (localStorage.getItem("YS_SLACK_AUTO") === "true" && !slackGonderildi.has(r.orderKey)) {
                                 slackGonderildi.add(r.orderKey);
                                 slackGonder("🚨 *AKTİF FRAUD SİPARİŞ TESPİTİ*\n" + ozet, false);
@@ -2440,6 +2973,8 @@
                     }
                 } else {
                     if (mevcutRozet) mevcutRozet.remove();
+                    var oldResWrap = r.musteriCell.querySelector(".ys-f-res-wrap");
+                    if (oldResWrap) oldResWrap.remove();
                     if (iptalSayisi >= 2) {
                         r.rowEl.style.setProperty("background-color", "#fffbeb", "important");
                         r.rowEl.style.setProperty("border-left", "3px solid #d97706", "important");
@@ -2450,6 +2985,7 @@
                     tespitEdilenler.delete(r.orderKey);
                 }
             });
+            tabBaslikGuncelle(aktifFraudSayisi);
         } catch(e) {}
     }
 
