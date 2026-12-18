@@ -22,7 +22,7 @@
     // YÖNETİCİ ŞİFRESİ, FORM, RAPOR VE BULUT AYARLARI
     // ==========================================
     var ADMIN_SIFRE = "1453";
-    var PANEL_VERSION = "2.2.0";
+    var PANEL_VERSION = "2.3.0";
     var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdpY8CIHk4aNL6TxRPR3qFCOpNJh02HWvw4Rz2CmWyaYvLTXw/viewform";
     var RAPOR_URL = "https://ardauzal-design.github.io/ys-fraud/";
     var FIREBASE_URL = "https://balcova-pano-default-rtdb.europe-west1.firebasedatabase.app";
@@ -291,7 +291,7 @@
 
     function adminDogrula() {
         if (adminModeAktif) return true;
-        var girilen = prompt("🔒 Yönetici (Admin) Şifresini Girin:");
+        var girilen = prompt("🔒 Merkez Admin Paneli Şifresini Girin:");
         if (girilen === null) return false;
         if (girilen.trim() === ADMIN_SIFRE) return true;
         alert("❌ Hatalı Admin Şifresi! İşlem iptal edildi.");
@@ -631,10 +631,43 @@
             }
             .ys-f-admin-btn {
                 width: 100% !important; background: #1f242b !important; color: #ffffff !important;
-                border: none !important; padding: 8px 10px !important; border-radius: 10px !important;
-                font-size: 10.5px !important; font-weight: 800 !important; cursor: pointer !important; margin-top: 4px !important;
+                border: none !important; padding: 9px 10px !important; border-radius: 10px !important;
+                font-size: 10.5px !important; font-weight: 800 !important; cursor: pointer !important;
+                transition: background 0.15s !important;
             }
+            .ys-f-admin-btn:hover { background: #374151 !important; }
             .ys-f-admin-btn.unlocked { background: #c40026 !important; }
+            .ys-f-admin-btn.unlocked:hover { background: #a50020 !important; }
+            #ys-f-admin-content {
+                display: none; margin-top: 8px !important; padding-top: 8px !important;
+                border-top: 1px dashed #dfe3ea !important;
+            }
+            #ys-f-admin-content.open { display: block !important; }
+            .ys-f-admin-note {
+                font-size: 9.5px !important; color: #6b7280 !important; margin-top: 5px !important;
+                text-align: center !important; line-height: 1.3 !important;
+            }
+            .ys-f-admin-badge {
+                display: inline-block !important; background: #fff0f3 !important; color: #c40026 !important;
+                border: 1px solid #fecdd6 !important; padding: 1px 6px !important; border-radius: 999px !important;
+                font-size: 8.5px !important; font-weight: 800 !important;
+            }
+            .ys-f-admin-card {
+                background: #f7f7f9 !important; border: 1.5px solid #e5e7eb !important;
+                border-radius: 14px !important; padding: 9px !important; margin-bottom: 6px !important;
+            }
+            .ys-f-admin-card.unlocked {
+                background: #fff8fa !important; border-color: #fecdd6 !important;
+            }
+            .ys-f-admin-subcard {
+                background: #ffffff !important; border: 1px solid #eceef2 !important;
+                border-radius: 11px !important; padding: 8px !important; margin-bottom: 7px !important;
+            }
+            .ys-f-admin-subcard:last-child { margin-bottom: 0 !important; }
+            .ys-f-list-hint {
+                font-size: 9.2px !important; color: #6b7280 !important; margin-bottom: 5px !important;
+                display: flex !important; justify-content: space-between !important; align-items: center !important;
+            }
             .ys-f-link-sm { color: #e9002e !important; cursor: pointer !important; font-weight: 800 !important; text-transform: none !important; letter-spacing: 0 !important; }
             .ys-f-link-blue { color: #2563eb !important; cursor: pointer !important; font-weight: 800 !important; text-transform: none !important; letter-spacing: 0 !important; margin-right: 8px !important; }
 
@@ -757,7 +790,7 @@
     function slackGonder(mesaj, manuelMi) {
         var webhook = (localStorage.getItem("YS_SLACK_WEBHOOK") || "").trim();
         if (!webhook) {
-            if (manuelMi) toastGoster("⚠️ Ayarlar sekmesinden Slack Webhook URL girin.");
+            if (manuelMi) toastGoster("⚠️ Merkez Admin Panelinden Slack Webhook URL girin.");
             return;
         }
         if (webhook.indexOf("https://") !== 0) {
@@ -1366,8 +1399,8 @@
 
                 var noteHtml = itemObj.note ? '<span class="ys-f-note-txt">' + escapeHtml(itemObj.note) + '</span>' : '';
                 var actionHtml = silmeIzinli
-                    ? '<span class="ys-f-del" title="' + (adminModeAktif ? 'Merkez Admin: Kaydı Sil' : 'Kendi şube kaydını sil (Admin şifresi gerekir)') + '">✕</span>'
-                    : '<span class="ys-f-locked-ico" title="Başka mağazanın kaydı — yalnızca Merkez Admin silebilir">🔒</span>';
+                    ? '<span class="ys-f-del" title="' + (adminModeAktif ? 'Merkez Admin: Kaydı Sil' : 'Kendi şubenize ait bu kaydı sil') + '">✕</span>'
+                    : '<span class="ys-f-locked-ico" title="Başka mağazanın kaydı — yalnızca Merkez Admin panelinden silinebilir">🔒</span>';
 
                 item.innerHTML =
                     '<div class="ys-f-avatar">' + escapeHtml(initialsFor(shownName)) + '</div>' +
@@ -1380,25 +1413,29 @@
                 var delBtn = item.querySelector(".ys-f-del");
                 if (delBtn) {
                     delBtn.onclick = function() {
-                        if (!adminDogrula()) return;
-                        if (adminModeAktif && !confirm("Bu kayıt havuzdan silinsin mi?\n" + shownName + " (" + itemObj.store + ")")) return;
+                        // Kendi şubesinin kaydını şifresiz silebilir; başka şube kaydı için Admin (1453) zorunlu!
+                        if (!isOwnStore && !adminModeAktif) {
+                            toastGoster("🔒 Başka mağazanın kaydını yalnızca Merkez Admin silebilir.");
+                            return;
+                        }
+                        var onayMesaj = isOwnStore
+                            ? ("Kendi şubenize (" + itemObj.store + ") ait bu kayıt silinsin mi?\n" + shownName)
+                            : ("⚠️ Merkez Admin: '" + itemObj.store + "' mağazasının kaydı silinsin mi?\n" + shownName);
+                        if (!confirm(onayMesaj)) return;
+
                         var hedefId = itemObj.id || "";
                         var hedefNorm = itemObj.name ? norm(itemObj.name) : "";
                         var hedefHash = itemObj.hash || "";
                         var hedefStore = norm(itemObj.store);
+                        var isAdminOverride = adminModeAktif && !isOwnStore;
 
                         bulutListeMutasyon(function(cloudList) {
                             return cloudList.filter(function(x) {
-                                if (hedefId && x.id && x.id === hedefId) return false;
                                 var sameStore = norm(x.store) === hedefStore;
-                                if (adminModeAktif) {
-                                    if (hedefHash && x.hash && x.hash === hedefHash && sameStore) return false;
-                                    if (hedefNorm && x.name && norm(x.name) === hedefNorm && sameStore) return false;
-                                } else {
-                                    if (norm(x.store) !== norm(aktifMagaza)) return true;
-                                    if (hedefHash && x.hash && x.hash === hedefHash) return false;
-                                    if (hedefNorm && x.name && norm(x.name) === hedefNorm) return false;
-                                }
+                                if (!adminModeAktif && norm(x.store) !== norm(aktifMagaza)) return true;
+                                if (hedefId && x.id && x.id === hedefId) return false;
+                                if (hedefHash && x.hash && x.hash === hedefHash && sameStore) return false;
+                                if (hedefNorm && x.name && norm(x.name) === hedefNorm && sameStore) return false;
                                 return true;
                             });
                         }, true, function() {
@@ -1406,7 +1443,7 @@
                                 targetMasked: itemObj.nameMasked || maskName(shownName),
                                 targetHash: hedefHash,
                                 category: itemObj.category || "",
-                                note: "Silinen mağaza: " + itemObj.store
+                                note: (isAdminOverride ? "Merkez Admin sildi: " : "Şube kendi kaydını sildi: ") + itemObj.store
                             });
                             toastGoster("🗑️ Kayıt silindi: " + shownName);
                         });
@@ -1625,16 +1662,31 @@
     }
 
     function adminUIStateGuncelle() {
+        var card = document.getElementById("ys-f-admin-card");
+        var box = document.getElementById("ys-f-admin-content");
         var btn = document.getElementById("ys-f-admin-mode-btn");
-        var clr = document.getElementById("ys-f-clear-btn");
+        var note = document.getElementById("ys-f-admin-note");
+        var badge = document.getElementById("ys-f-admin-state-badge");
+        var clrStore = document.getElementById("ys-f-clear-store-btn");
+        if (card) card.classList.toggle("unlocked", adminModeAktif);
+        if (box) box.classList.toggle("open", adminModeAktif);
         if (btn) {
             btn.classList.toggle("unlocked", adminModeAktif);
-            btn.innerText = adminModeAktif ? "🔓 Merkez Admin Açık (Kilitle)" : "🔒 Merkez Admin Modunu Aç";
+            btn.innerText = adminModeAktif ? "🔓 Admin Paneli Açık (Kilitle)" : "🔒 Merkez Admin Panelini Aç";
         }
-        if (clr) {
-            clr.innerText = adminModeAktif ? "⚠️ Tüm Havuz" : "🔒 Şube Temizle";
-            clr.title = adminModeAktif ? "Merkez Admin: Tüm mağazaların havuzunu sil" : "Yalnızca seçili mağazanın kayıtlarını sil (Admin şifresi gerekir)";
+        if (badge) {
+            badge.innerText = adminModeAktif ? "AÇIK" : "KİLİTLİ";
         }
+        if (note) {
+            note.innerText = adminModeAktif
+                ? "Admin yetkisi bu sekme yenilenene/kapanana kadar açıktır."
+                : "Toplu temizlik, yedekleme, yeni mağaza, KVKK Hash-Only, Slack ve başka şube kaydı silme için şifre gerekir.";
+        }
+        if (clrStore) {
+            clrStore.innerText = "🗑️ Şube Temizle";
+        }
+        var lHint = document.getElementById("ys-f-list-lock-hint");
+        if (lHint) lHint.innerText = adminModeAktif ? "🔓 Tüm şubeler açık" : "🔒 Diğer şubeler";
     }
 
     function initFraudSystem() {
@@ -1675,7 +1727,7 @@
                 '<div id="ys-f-tabs">' +
                     '<div class="ys-f-nav-track">' +
                         '<button class="ys-f-nav-btn active" id="ys-f-nav-takip">Fraud Takip</button>' +
-                        '<button class="ys-f-nav-btn" id="ys-f-nav-ayar">Ayarlar &amp; KVKK</button>' +
+                        '<button class="ys-f-nav-btn" id="ys-f-nav-ayar">Ayarlar &amp; Admin</button>' +
                     '</div>' +
                 '</div>' +
                 '<div id="ys-f-body">' +
@@ -1719,21 +1771,18 @@
                                 '<button class="ys-f-scope-btn" id="ys-f-scope-all" title="Tüm Türkiye havuzu">Tümü</button>' +
                             '</div>' +
                         '</div>' +
+                        '<div class="ys-f-list-hint"><span>Kendi şube kaydınızı <strong>✕</strong> ile silebilirsiniz.</span><span id="ys-f-list-lock-hint">🔒 Diğer şubeler</span></div>' +
                         '<div id="ys-f-list"></div>' +
                     '</div>' +
-                    // ===== SEKME 2: AYARLAR & KVKK =====
+                    // ===== SEKME 2: AYARLAR & ADMİN =====
                     '<div class="ys-f-pane" id="ys-f-pane-ayar">' +
                         '<div class="ys-f-card">' +
                             '<div class="ys-f-card-title">' +
                                 '<span>Aktif Mağaza (25 İl / 101)</span>' +
-                                '<span><span id="ys-f-detect-store" class="ys-f-link-blue">Sayfadan Al</span><span id="ys-f-toggle-new-store" class="ys-f-link-sm">+ Yeni</span></span>' +
+                                '<span id="ys-f-detect-store" class="ys-f-link-blue" style="margin-right:0 !important;">Sayfadan Al</span>' +
                             '</div>' +
                             '<div class="ys-f-group">' +
                                 '<select id="ys-f-depo-select">' + optionsHtml + '</select>' +
-                            '</div>' +
-                            '<div id="ys-f-new-store-box" class="ys-f-group" style="display:none;">' +
-                                '<input type="text" id="ys-f-new-store-inp" placeholder="Örn: Karşıyaka (İzmir)">' +
-                                '<button class="ys-f-btn-primary" id="ys-f-new-store-save">Kaydet</button>' +
                             '</div>' +
                         '</div>' +
                         '<div class="ys-f-card">' +
@@ -1748,25 +1797,47 @@
                             '</div>' +
                         '</div>' +
                         '<div class="ys-f-card">' +
-                            '<div class="ys-f-card-title"><span>Yedek &amp; Temizlik</span></div>' +
-                            '<div class="ys-f-tools-row">' +
-                                '<button class="ys-f-tools-btn" id="ys-f-exp-btn">📥 İndir</button>' +
-                                '<button class="ys-f-tools-btn" id="ys-f-imp-btn">📤 Yükle</button>' +
-                                '<button class="ys-f-danger-btn" id="ys-f-clear-btn">🔒 Şube Temizle</button>' +
-                                '<input type="file" id="ys-f-file-inp" accept=".json" style="display:none;">' +
-                            '</div>' +
-                        '</div>' +
-                        '<div class="ys-f-card">' +
-                            '<div class="ys-f-card-title"><span>Güvenlik, KVKK &amp; Slack</span></div>' +
+                            '<div class="ys-f-card-title"><span>Görünüm &amp; Operatör</span></div>' +
                             '<label class="ys-f-check-lbl"><input type="checkbox" id="ys-f-mask-chk" ' + (maskNames ? 'checked' : '') + '> İsimleri maskeli göster (D*** T***)</label>' +
-                            '<label class="ys-f-check-lbl"><input type="checkbox" id="ys-f-kvkk-hash" ' + (bulutAyarlar.kvkkHashOnly ? 'checked' : '') + '> KVKK Hash-Only Kayıt (Admin 🔒)</label>' +
                             '<div class="ys-f-group"><input type="text" id="ys-f-actor-inp" value="' + escapeHtml(savedActor) + '" placeholder="Adınız (Audit Log için opsiyonel)"></div>' +
-                            '<div class="ys-f-group"><input type="password" id="ys-f-slack-inp" value="' + escapeHtml(savedWebhook) + '" placeholder="Slack Webhook URL (yerel saklanır)"></div>' +
-                            '<div class="ys-f-group" style="margin-bottom:4px;">' +
-                                '<label class="ys-f-check-lbl" style="margin:0;flex:1;"><input type="checkbox" id="ys-f-slack-auto" ' + (slackAuto ? 'checked' : '') + '> Oto Slack bildirimi</label>' +
-                                '<button class="ys-f-btn-sub" id="ys-f-slack-test">Slack Test</button>' +
+                        '</div>' +
+                        '<div class="ys-f-admin-card" id="ys-f-admin-card">' +
+                            '<div class="ys-f-card-title">' +
+                                '<span>Merkez Admin Paneli</span>' +
+                                '<span class="ys-f-admin-badge" id="ys-f-admin-state-badge">KİLİTLİ</span>' +
                             '</div>' +
-                            '<button class="ys-f-admin-btn" id="ys-f-admin-mode-btn">🔒 Merkez Admin Modunu Aç</button>' +
+                            '<button class="ys-f-admin-btn" id="ys-f-admin-mode-btn">🔒 Merkez Admin Panelini Aç</button>' +
+                            '<div class="ys-f-admin-note" id="ys-f-admin-note">Toplu temizlik, yedekleme, yeni mağaza, KVKK Hash-Only, Slack ve başka şube kaydı silme için şifre gerekir.</div>' +
+                            '<div id="ys-f-admin-content">' +
+                                '<div class="ys-f-admin-subcard">' +
+                                    '<div class="ys-f-card-title"><span>Yeni Mağaza Ekle</span><span id="ys-f-toggle-new-store" class="ys-f-link-sm">+ Aç / Kapat</span></div>' +
+                                    '<div id="ys-f-new-store-box" class="ys-f-group" style="display:none;">' +
+                                        '<input type="text" id="ys-f-new-store-inp" placeholder="Örn: Karşıyaka (İzmir)">' +
+                                        '<button class="ys-f-btn-primary" id="ys-f-new-store-save">Kaydet</button>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="ys-f-admin-subcard">' +
+                                    '<div class="ys-f-card-title"><span>Yedek &amp; Toplu Temizlik</span></div>' +
+                                    '<div class="ys-f-tools-row" style="margin-bottom:6px;">' +
+                                        '<button class="ys-f-tools-btn" id="ys-f-exp-btn">📥 Yedek İndir</button>' +
+                                        '<button class="ys-f-tools-btn" id="ys-f-imp-btn">📤 Yedek Yükle</button>' +
+                                        '<input type="file" id="ys-f-file-inp" accept=".json" style="display:none;">' +
+                                    '</div>' +
+                                    '<div class="ys-f-tools-row">' +
+                                        '<button class="ys-f-danger-btn" id="ys-f-clear-store-btn" style="flex:1;">🗑️ Şube Temizle</button>' +
+                                        '<button class="ys-f-danger-btn" id="ys-f-clear-all-btn" style="flex:1;">⚠️ Tüm Havuz</button>' +
+                                    '</div>' +
+                                '</div>' +
+                                '<div class="ys-f-admin-subcard">' +
+                                    '<div class="ys-f-card-title"><span>KVKK &amp; Slack Ayarları</span></div>' +
+                                    '<label class="ys-f-check-lbl"><input type="checkbox" id="ys-f-kvkk-hash" ' + (bulutAyarlar.kvkkHashOnly ? 'checked' : '') + '> KVKK Hash-Only Kayıt (Yeni kayıtlar)</label>' +
+                                    '<div class="ys-f-group"><input type="password" id="ys-f-slack-inp" value="' + escapeHtml(savedWebhook) + '" placeholder="Slack Webhook URL (yerel saklanır)"></div>' +
+                                    '<div class="ys-f-group" style="margin-bottom:0;">' +
+                                        '<label class="ys-f-check-lbl" style="margin:0;flex:1;"><input type="checkbox" id="ys-f-slack-auto" ' + (slackAuto ? 'checked' : '') + '> Oto Slack bildirimi</label>' +
+                                        '<button class="ys-f-btn-sub" id="ys-f-slack-test">Slack Test</button>' +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -1826,6 +1897,7 @@
             };
 
             document.getElementById("ys-f-new-store-save").onclick = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 var inp = document.getElementById("ys-f-new-store-inp");
                 var yeniMagaza = inp.value.trim();
                 if (!yeniMagaza) return;
@@ -1887,6 +1959,7 @@
             };
 
             document.getElementById("ys-f-exp-btn").onclick = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 var blob = new Blob([JSON.stringify(getListe(), null, 2)], { type: 'application/json' });
                 var a = document.createElement("a");
                 a.href = URL.createObjectURL(blob);
@@ -1894,29 +1967,31 @@
                 a.click();
             };
             document.getElementById("ys-f-imp-btn").onclick = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 document.getElementById("ys-f-file-inp").click();
             };
 
-            document.getElementById("ys-f-clear-btn").onclick = function() {
-                if (!adminDogrula()) return;
+            document.getElementById("ys-f-clear-store-btn").onclick = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 var aktifMagaza = getAktifMagaza();
-                if (adminModeAktif) {
-                    if (!confirm("⚠️ DİKKAT: TÜM TÜRKİYE ortak bulut havuzu silinecek! Devam edilsin mi?")) return;
-                    if (!confirm("Son onay: 101 mağazanın tüm kayıtları silinsin mi?")) return;
-                    bulutListeMutasyon(function() { return []; }, true, function() {
-                        tespitEdilenler.clear();
-                        auditLogYaz("TEMIZLE", { note: "Merkez Admin tarafından TÜM havuz temizlendi" });
-                        toastGoster("🗑️ Tüm bulut havuzu temizlendi.");
-                    });
-                } else {
-                    if (!confirm("⚠️ Yalnızca '" + aktifMagaza + "' mağazasının eklediği kayıtlar silinecek. Emin misiniz?")) return;
-                    bulutListeMutasyon(function(cloudList) {
-                        return cloudList.filter(function(x) { return norm(x.store) !== norm(aktifMagaza); });
-                    }, true, function() {
-                        auditLogYaz("TEMIZLE", { note: "Şube kayıtları temizlendi: " + aktifMagaza });
-                        toastGoster("🗑️ " + aktifMagaza + " kayıtları temizlendi.");
-                    });
-                }
+                if (!confirm("⚠️ Yalnızca '" + aktifMagaza + "' mağazasının eklediği tüm kayıtlar silinecek. Emin misiniz?")) return;
+                bulutListeMutasyon(function(cloudList) {
+                    return cloudList.filter(function(x) { return norm(x.store) !== norm(aktifMagaza); });
+                }, true, function() {
+                    auditLogYaz("TEMIZLE", { note: "Admin tarafından şube kayıtları temizlendi: " + aktifMagaza });
+                    toastGoster("🗑️ " + aktifMagaza + " kayıtları temizlendi.");
+                });
+            };
+
+            document.getElementById("ys-f-clear-all-btn").onclick = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
+                if (!confirm("⚠️ DİKKAT: TÜM TÜRKİYE ortak bulut havuzu silinecek! Devam edilsin mi?")) return;
+                if (!confirm("Son onay: 101 mağazanın tüm kayıtları silinsin mi?")) return;
+                bulutListeMutasyon(function() { return []; }, true, function() {
+                    tespitEdilenler.clear();
+                    auditLogYaz("TEMIZLE", { note: "Merkez Admin tarafından TÜM havuz temizlendi" });
+                    toastGoster("🗑️ Tüm bulut havuzu temizlendi.");
+                });
             };
 
             document.getElementById("ys-f-file-inp").onchange = function(e) {
@@ -1966,11 +2041,11 @@
             };
             document.getElementById("ys-f-kvkk-hash").onchange = function() {
                 var targetState = this.checked;
-                if (!adminDogrula()) {
+                if (!adminModeAktif) {
                     this.checked = bulutAyarlar.kvkkHashOnly;
                     return;
                 }
-                if (targetState && !confirm("KVKK Hash-Only Modu açıldığında YENİ eklenen kayıtlar açık isim yerine yalnızca SHA-256 özeti + maskeli isim olarak kaydedilir.\n(Tüm mağazaların v2.1 sürümünü kullandığından emin olun.)\nDevam edilsin mi?")) {
+                if (targetState && !confirm("KVKK Hash-Only Modu açıldığında YENİ eklenen kayıtlar açık isim yerine yalnızca SHA-256 özeti + maskeli isim olarak kaydedilir.\n(Tüm mağazaların v2.3 sürümünü kullandığından emin olun.)\nDevam edilsin mi?")) {
                     this.checked = false;
                     return;
                 }
@@ -1993,13 +2068,16 @@
                 toastGoster("👤 Operatör adı kaydedildi.");
             };
             document.getElementById("ys-f-slack-inp").onchange = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 localStorage.setItem("YS_SLACK_WEBHOOK", this.value.trim());
                 toastGoster("🔗 Slack Webhook kaydedildi (yerel).");
             };
             document.getElementById("ys-f-slack-auto").onchange = function() {
+                if (!adminModeAktif) { this.checked = localStorage.getItem("YS_SLACK_AUTO") === "true"; toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 localStorage.setItem("YS_SLACK_AUTO", this.checked.toString());
             };
             document.getElementById("ys-f-slack-test").onclick = function() {
+                if (!adminModeAktif) { toastGoster("🔒 Önce Merkez Admin Panelini açın."); return; }
                 slackGonder("🧪 *Yemeksepeti Market Fraud Takip Test*\nMağaza: " + getAktifMagaza() + "\nSürüm: v" + PANEL_VERSION + "\nTarih: " + new Date().toLocaleString("tr-TR"), true);
             };
             document.getElementById("ys-f-admin-mode-btn").onclick = function() {
@@ -2007,12 +2085,12 @@
                     adminModeAktif = false;
                     adminUIStateGuncelle();
                     renderListe(document.getElementById("ys-f-search-inp").value);
-                    toastGoster("🔒 Merkez Admin Modu kilitlendi.");
+                    toastGoster("🔒 Merkez Admin Paneli kilitlendi.");
                 } else if (adminDogrula()) {
                     adminModeAktif = true;
                     adminUIStateGuncelle();
                     renderListe(document.getElementById("ys-f-search-inp").value);
-                    toastGoster("🔓 Merkez Admin Modu açıldı (sekme kapanana kadar).");
+                    toastGoster("🔓 Merkez Admin Paneli açıldı (sekme kapanana kadar).");
                 }
             };
 
