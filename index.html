@@ -286,7 +286,7 @@ footer{
       <div class="hdr-divider"></div>
       <div class="hdr-titles">
         <h1>Fraud Takip Sistemi</h1>
-        <p>Salt Okunur Yönetim Ekranı • 25 İl / 101 Aktif Mağaza • v2.2</p>
+        <p>Salt Okunur Yönetim Ekranı • 25 İl / 101 Aktif Mağaza • v2.3</p>
       </div>
     </div>
     <div class="actions">
@@ -415,13 +415,15 @@ footer{
   <div class="tpan" id="t-aud"><div class="twrap"><table><thead><tr><th>Zaman</th><th>İşlem</th><th>Mağaza</th><th>Operatör</th><th>Hedef (Maskeli)</th><th>Kategori / Detay</th></tr></thead><tbody id="tb-aud"></tbody></table></div></div>
 
   <footer>
-    Yemeksepeti Market • DMarts Fraud Takip Sistemi v2.2 • Veriler Firebase (europe-west1) üzerinden salt okunur çekilir; hiçbir veri değiştirilmez.<br>
-    Not: "Aktif Risk" yalnızca <em>Successful / Cancelled</em> dışındaki açık siparişleri kapsar. Manuel veya test amaçlı eklenen kayıtlar önce <strong>Kara Liste Havuzu</strong> sekmesinde yer alır; sipariş tablosunda eşleşme oluştuğunda <strong>Yakalamalar</strong> sekmesine düşer. <strong>Canlı Şube Nabzı</strong>, son 3 dakika içinde sinyal gönderen açık DMarts Portal (<code>fraud-panel.js</code> v2.2) oturumlarını sayar; bu rapor sayfasını açanlar sayılmaz ve hiçbir veri yazılmaz.
+    Yemeksepeti Market • DMarts Fraud Takip Sistemi v2.3 • Veriler Firebase (europe-west1) üzerinden salt okunur çekilir; hiçbir veri değiştirilmez.<br>
+    Not: "Aktif Risk" yalnızca <em>Successful / Cancelled</em> dışındaki açık siparişleri kapsar. Manuel veya test amaçlı eklenen kayıtlar önce <strong>Kara Liste Havuzu</strong> sekmesinde yer alır; sipariş tablosunda eşleşme oluştuğunda <strong>Yakalamalar</strong> sekmesine düşer. <strong>Canlı Şube Nabzı</strong>, son 3 dakika içinde sinyal gönderen açık DMarts Portal (<code>fraud-panel.js</code> v2.2+) oturumlarını sayar; bu rapor sayfasını açanlar sayılmaz ve hiçbir veri yazılmaz.
   </footer>
 </div>
 
 <script>
 (function(){
+  function showFatal(msg){try{var eb=document.getElementById("err-banner"),st=document.getElementById("stxt"),ld=document.getElementById("ldot");if(ld)ld.classList.add("err");if(st)st.innerText="Yükleme sırasında hata oluştu";if(eb){eb.style.display="block";eb.innerText="⚠️ Hata: "+msg}}catch(_){}}
+  window.addEventListener("error",function(ev){showFatal((ev&&ev.message)||"Beklenmeyen script hatası")});
   var FB="https://balcova-pano-default-rtdb.europe-west1.firebasedatabase.app",ST_MAX=101,CT_MAX=25;
   var DEFAULT_STORES=["Çukurova (Adana)", "Seyhan (Adana)", "Alacaatli (Ankara)", "Bahçelievler (Ankara)", "Batıkent (Ankara)", "Bilkent (Ankara)", "Cebeci (Ankara)", "Çukurambar (Ankara)", "Dikmen (Ankara)", "Eryaman (Ankara)", "Esat (Ankara)", "Etimesgut (Ankara)", "Keçiören (Ankara)", "Şeref (Ankara)", "Turan Güneş (Ankara)", "Alanya (Antalya)", "Konyaaltı (Antalya)", "Lara (Antalya)", "Muratpaşa (Antalya)", "Kuşadası (Aydın)", "Bandırma (Balıkesir)", "Bolu Merkez (Bolu)", "Akpınar (Bursa)", "Çekirge (Bursa)", "Görükle (Bursa)", "Yıldırım (Bursa)", "İsmetpaşa (Çanakkale)", "Pamukkale (Denizli)", "Dicle (Diyarbakır)", "Körpeşler (Düzce)", "Şükrüpaşa (Edirne)", "Tepebaşı (Eskişehir)", "Gülistan (Isparta)", "Anadolu Hisarı (İstanbul)", "Anka (İstanbul)", "Avcılar (İstanbul)", "Ayazağa (İstanbul)", "Bağcılar Sancak (İstanbul)", "Bahçeşehir 2. Kısım (İstanbul)", "Başakşehir (İstanbul)", "Bayrampaşa (İstanbul)", "Bostancı (İstanbul)", "Çekmeköy (İstanbul)", "Etiler (İstanbul)", "Eyüp Çırçır (İstanbul)", "Fatih (İstanbul)", "Ferahevler (İstanbul)", "Fulya (İstanbul)", "Göktürk (İstanbul)", "Göztepe (İstanbul)", "İçerenköy (İstanbul)", "Karlıktepe (İstanbul)", "Kartal Cumhuriyet (İstanbul)", "Kavaklı (İstanbul)", "Kısıklı (İstanbul)", "Kozyatağı (İstanbul)", "Kulaksız (İstanbul)", "Lalezar (İstanbul)", "Maden (İstanbul)", "Maltepe (İstanbul)", "Mimaroba (İstanbul)", "Namık Kemal (İstanbul)", "Odak (İstanbul)", "Ortaköy (İstanbul)", "Osmangazi (İstanbul)", "Örnek (İstanbul)", "Ötüken (İstanbul)", "Pendik (İstanbul)", "Sabiha Gökçen (İstanbul)", "Şehit Turan (İstanbul)", "Şemsettin Günaltay (İstanbul)", "Taşköprü (İstanbul)", "Tatlısu (İstanbul)", "Tuna (İstanbul)", "Tuzla (İstanbul)", "Üsküdar (İstanbul)", "Yenikent (İstanbul)", "Yeni Çamlıca (İstanbul)", "Zeytinburnu (İstanbul)", "Zümrütevler (İstanbul)", "Alsancak (İzmir)", "Balçova (İzmir)", "Bornova (İzmir)", "Buca (İzmir)", "Çiğli (İzmir)", "Ege Üniversitesi (İzmir)", "Gaziemir (İzmir)", "İmbatlı (İzmir)", "Melikgazi (Kayseri)", "Gebze (Kocaeli)", "Beyhekim (Konya)", "Selçuklu (Konya)", "Yenişehir (Mersin)", "Gümbet (Muğla)", "Menteşe (Muğla)", "Serdivan (Sakarya)", "Atakum (Samsun)", "Çerkezköy (Tekirdağ)", "Çorlu (Tekirdağ)", "Süleymanpaşa (Tekirdağ)", "Yalova Merkez (Yalova)"];
   var NABIZ_ONLINE_MS=180000,NABIZ_DAY_MS=86400000;
@@ -576,7 +578,7 @@ footer{
       pc.classList.remove("warn");
       $("p-title").innerText="Canlı Şube Nabzı (Son 3 Dk)";
       $("p-headline").innerText=B.online.length+" kişi (ekran) • "+B.onlineStores+" / "+ST_MAX+" şube";
-      $("p-sub").innerText=B.online.length?(B.onlineProvs+" ilde anlık panel açık"):("Şu an açık v2.2 panel sinyali yok");
+      $("p-sub").innerText=B.online.length?(B.onlineProvs+" ilde anlık panel açık"):("Şu an açık v2.2+ panel sinyali yok");
     }
     $("p-scan").innerText=B.scanCnt;$("p-idle").innerText=B.idleCnt;
     $("p-off24").innerText=B.off24.length;$("p-never").innerText=B.never.length;
@@ -596,7 +598,7 @@ footer{
       tb.innerHTML=B.online.length?B.online.map(function(e){
         var ml=modeLabel(e.pageMode,e.scanning);
         return '<tr><td>'+esc(e.province||provOf(e.store))+'</td><td><strong>'+esc(e.store)+'</strong></td><td>'+esc(dispActor(e))+'</td><td>'+esc(ml.t)+'</td><td><span class="p '+(e.scanning?"pg":"pa")+'">'+(e.scanning?"● Taramada":"● Beklemede")+'</span></td><td>'+esc(relTime(e._ts,now))+'</td><td><code>v'+esc(e.version||"—")+'</code></td></tr>';
-      }).join(""):'<tr><td colspan="7" class="empty"><div class="empty-box"><strong>Şu an çevrimiçi panel yok.</strong><br>Mağazalarda <strong>v2.2 <code>fraud-panel.js</code></strong> yüklendikten sonra açık her DMarts Portal sekmesi burada anlık kişi ve şube sayısıyla görünür.</div></td></tr>';
+      }).join(""):'<tr><td colspan="7" class="empty"><div class="empty-box"><strong>Şu an çevrimiçi panel yok.</strong><br>Mağazalarda <strong>v2.3 <code>fraud-panel.js</code></strong> yüklendikten sonra açık her DMarts Portal sekmesi burada anlık kişi ve şube sayısıyla görünür.</div></td></tr>';
     }else if(nabFilter==="off24"){
       th.innerHTML="<tr><th>İl</th><th>Mağaza</th><th>Son Açık Ekran</th><th>Son Sinyal</th><th>Sürüm</th><th>Durum</th></tr>";
       tb.innerHTML=B.off24.length?B.off24.map(function(e){
@@ -740,8 +742,8 @@ footer{
       }).join("");
     }else{
       var hint=list.length
-        ? '<div class="empty-box"><strong>Henüz sipariş eşleşmesi (yakalama) yok.</strong><br>Kara Liste Havuzu\'nda şu an <strong>'+list.length+' kayıt</strong> bulunuyor. Manuel veya test amaçlı eklenen isimler önce <strong>Kara Liste Havuzu</strong> ve <strong>Audit Log</strong> sekmesinde görünür; <strong>Yakalamalar</strong> sekmesine yalnızca DMarts sipariş tablosunda gerçek/görünür bir siparişle eşleştiğinde düşer.<br><span style="font-size:11.5px;color:#5a6270;">Test için: DMarts Order history tablosundaki bir satırda <strong>+ Frauda Ekle</strong> butonuna basın, ardından burayı yenileyin (v2.2 <code>fraud-panel.js</code> GitHub\'a yüklü olmalıdır).</span><br><button class="empty-cta" id="btn-go-havuz">Kara Liste Havuzu\'na Git →</button></div>'
-        : 'Henüz sipariş eşleşmesi yok. v2.2 panel aktif olduğunda tespit edilen siparişler tutarıyla buraya düşer.';
+        ? '<div class="empty-box"><strong>Henüz sipariş eşleşmesi (yakalama) yok.</strong><br>Kara Liste Havuzu\'nda şu an <strong>'+list.length+' kayıt</strong> bulunuyor. Manuel veya test amaçlı eklenen isimler önce <strong>Kara Liste Havuzu</strong> ve <strong>Audit Log</strong> sekmesinde görünür; <strong>Yakalamalar</strong> sekmesine yalnızca DMarts sipariş tablosunda gerçek/görünür bir siparişle eşleştiğinde düşer.<br><span style="font-size:11.5px;color:#5a6270;">Test için: DMarts Order history tablosundaki bir satırda <strong>+ Frauda Ekle</strong> butonuna basın, ardından burayı yenileyin (v2.3 <code>fraud-panel.js</code> GitHub\'a yüklü olmalıdır).</span><br><button class="empty-cta" id="btn-go-havuz">Kara Liste Havuzu\'na Git →</button></div>'
+        : 'Henüz sipariş eşleşmesi yok. v2.3 panel aktif olduğunda tespit edilen siparişler tutarıyla buraya düşer.';
       $("tb-yak").innerHTML='<tr><td colspan="8" class="empty">'+hint+'</td></tr>';
       var goBtn=$("btn-go-havuz");if(goBtn)goBtn.onclick=function(){openTab("hav")};
     }
@@ -766,7 +768,7 @@ footer{
     $("tb-aud").innerHTML=aud.length?aud.slice(0,300).map(function(a){
       var c=(a.action==="SIL"||a.action==="TEMIZLE")?"pr":(a.action==="EKLE"?"pg":"pb");
       return '<tr><td>'+esc(dt(a.timestamp))+'</td><td><span class="p '+c+'">'+esc(a.action)+'</span></td><td>'+esc(a.store)+'</td><td>'+esc(a.actor||"—")+'</td><td>'+esc(a.targetMasked||"—")+'</td><td>'+esc([a.category,a.note].filter(Boolean).join(" • ")||"—")+'</td></tr>';
-    }).join(""):'<tr><td colspan="6" class="empty">Henüz Audit Log kaydı oluşmadı (v2.2 <code>fraud-panel.js</code> kullanıldığında ekleme/silme işlemleri burada listelenir).</td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">Henüz Audit Log kaydı oluşmadı (v2.3 <code>fraud-panel.js</code> kullanıldığında ekleme/silme işlemleri burada listelenir).</td></tr>';
   }
 
   function csv(){
@@ -789,13 +791,20 @@ footer{
   }
 
   function fetchNode(path,t){
-    return fetch(FB+path+".json?t="+t).then(function(r){
+    var ctrl=null,timer=null;
+    try{if(typeof AbortController!=="undefined"){ctrl=new AbortController();timer=setTimeout(function(){try{ctrl.abort()}catch(_){}},12000)}}catch(_){}
+    var opts=ctrl?{signal:ctrl.signal}:undefined;
+    return fetch(FB+path+".json?t="+t,opts).then(function(r){
+      if(timer)clearTimeout(timer);
       var dHdr=r.headers?r.headers.get("Date"):null;
       var sNow=dHdr?Date.parse(dHdr):Date.now();
       if(!isFinite(sNow))sNow=Date.now();
       if(!r.ok)return {ok:false,status:r.status,data:null,path:path,serverNow:sNow};
       return r.json().then(function(d){return {ok:true,status:r.status,data:d,path:path,serverNow:sNow}});
-    }).catch(function(){return {ok:false,status:0,data:null,path:path,serverNow:Date.now()}});
+    }).catch(function(){
+      if(timer)clearTimeout(timer);
+      return {ok:false,status:0,data:null,path:path,serverNow:Date.now()};
+    });
   }
 
   function load(){
@@ -838,6 +847,8 @@ footer{
       var onCnt=buildPulseBuckets().online.length;
       $("stxt").innerText="Son güncelleme: "+new Date().toLocaleTimeString("tr-TR")+" • "+onCnt+" canlı ekran, "+S.list.length+" liste kaydı, "+S.det.length+" sipariş eşleşmesi";
       popFilters();render();
+    }).catch(function(err){
+      showFatal((err&&err.message)||"Veri işlenirken hata oluştu");
     });
   }
 
@@ -856,7 +867,7 @@ footer{
   $("btn-go-nab").onclick=function(){openTab("nab")};
   $("btn-nab-csv").onclick=nabCsv;
   document.querySelectorAll(".nbtn").forEach(function(b){b.onclick=function(){document.querySelectorAll(".nbtn").forEach(function(x){x.classList.remove("active")});b.classList.add("active");nabFilter=b.getAttribute("data-nf");renderNabiz()}});
-  load();
+  try{load()}catch(err){showFatal((err&&err.message)||"Başlatma hatası")}
 })();
 </script>
 </body>
